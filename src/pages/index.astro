@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ToolGrid from '../components/ToolGrid.astro';
 import { SITE } from '../lib/site';
+import { LIVE } from '../lib/tools';
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `https://${SITE.domain}/` };
 const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting', 'Flooring', 'Windows'];
 ---
@@ -19,6 +20,12 @@ const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting
         <a class="btn alt" href="/calculators/bathroom-remodel-cost/">✦ Price my bathroom</a>
         <a class="btn ghost" href="/calculators/">All calculators</a>
       </div>
+      <div class="picker">
+        <span class="picker-label">What are you planning?</span>
+        <div class="picker-chips">
+          {LIVE.map((t) => <a href={`/calculators/${t.slug}/`}><span>{t.icon}</span>{t.short}</a>)}
+        </div>
+      </div>
     </div>
   </section>
 
@@ -31,9 +38,20 @@ const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting
   <section class="wrap">
     <div class="section-head">
       <h2>Project calculators</h2>
-      <span class="mono muted">06 tools · new every week</span>
+      <span class="mono muted">{String(LIVE.length).padStart(2, "0")} tools live · new every week</span>
     </div>
     <ToolGrid />
+  </section>
+
+  <section class="wrap">
+    <a class="quote-promo" href="/calculators/bathroom-remodel-cost/#quote-card">
+      <div>
+        <span class="eyebrow">New ✦ Quote checker</span>
+        <h2>Got a contractor quote?<br />See if it's fair in 10 seconds.</h2>
+        <p class="muted">Every calculator now compares your quote against the typical range for your project and tells you whether to sign or shop around.</p>
+      </div>
+      <div class="promo-gauge" aria-hidden="true"><span>Low</span><span>Fair</span><span>High</span><i></i></div>
+    </a>
   </section>
 
   <section class="wrap how">
@@ -69,6 +87,27 @@ const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting
   .section-head h2 { margin: 0; }
   .mono { font-family: var(--mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; }
   .how { margin-top: 80px; }
+  .picker { margin-top: 44px; }
+  .picker-label { display: block; font-family: var(--mono); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; color: var(--ink-soft); }
+  .picker-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .picker-chips a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px 10px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 650;
+    background: rgba(255,255,255,.65); border: 1px solid #fff; box-shadow: var(--shadow); transition: transform .15s, background .2s; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .picker-chips a span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--iri); font-size: 1rem; }
+  .picker-chips a:hover { transform: translateY(-3px); background: #fff; }
+  .quote-promo { margin-top: 72px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; padding: 40px; border-radius: 32px; text-decoration: none; color: #e9ebf7;
+    background: radial-gradient(120% 120% at 0% 0%, #2d2a5e 0%, #0e1020 55%) padding-box, var(--chrome) border-box; border: 1px solid transparent; box-shadow: 0 30px 70px -25px rgba(14,16,32,.6); transition: transform .2s; }
+  .quote-promo:hover { transform: translateY(-3px); color: #e9ebf7; }
+  .quote-promo h2 { margin: 0 0 12px; color: #fff; }
+  .quote-promo .muted { color: #a6abc9; margin: 0; }
+  .quote-promo .eyebrow { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.15); color: #fff; box-shadow: none; }
+  .promo-gauge { position: relative; display: grid; grid-template-columns: 1fr 2fr 1fr; height: 54px; border-radius: 999px; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); }
+  .promo-gauge span { display: grid; place-items: center; }
+  .promo-gauge span:nth-child(1) { background: #ffe1a8; border-radius: 999px 0 0 999px; }
+  .promo-gauge span:nth-child(2) { background: linear-gradient(90deg, #bff5dc, #a9ecff); }
+  .promo-gauge span:nth-child(3) { background: #ffc4d6; border-radius: 0 999px 999px 0; }
+  .promo-gauge i { position: absolute; top: -10px; left: 30%; width: 5px; height: 74px; border-radius: 5px; background: #fff; box-shadow: 0 0 0 3px var(--ink), 0 0 20px rgba(169,236,255,.8); animation: sweep 4s ease-in-out infinite; }
+  @keyframes sweep { 0%,100% { left: 30%; } 50% { left: 62%; } }
+  @media (max-width: 760px) { .quote-promo { grid-template-columns: 1fr; padding: 28px; } }
   .step h3 { margin-top: 10px; }
   .num { font-family: var(--display); font-size: 2.4rem; font-weight: 700; line-height: 1; background: var(--iri-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 </style>

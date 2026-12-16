@@ -1,10 +1,11 @@
-export interface Tool { slug: string; title: string; blurb: string; live: boolean; }
+export interface Tool { slug: string; title: string; short: string; blurb: string; icon: string; live: boolean; }
 
 export const TOOLS: Tool[] = [
-  { slug: 'bathroom-remodel-cost', title: 'Bathroom Remodel Cost Calculator', blurb: 'Size, finish level and scope to a realistic price range, with a line-by-line breakdown.', live: true },
-  { slug: 'kitchen-remodel-cost', title: 'Kitchen Remodel Cost Calculator', blurb: 'Cabinets, counters, appliances and labor for any kitchen size.', live: false },
-  { slug: 'roof-replacement-cost', title: 'Roof Replacement Cost Calculator', blurb: 'Roof area, pitch and material to a full replacement estimate.', live: false },
-  { slug: 'fence-cost', title: 'Fence Cost Calculator', blurb: 'Linear feet, height and material for wood, vinyl, chain link and more.', live: false },
-  { slug: 'deck-cost', title: 'Deck Cost Calculator', blurb: 'Size, decking material and railings for a new deck.', live: false },
-  { slug: 'interior-painting-cost', title: 'Interior Painting Cost Calculator', blurb: 'Rooms, ceilings and trim, DIY versus hiring a painter.', live: false },
+  { slug: 'bathroom-remodel-cost', title: 'Bathroom Remodel Cost Calculator', short: 'Bathroom', icon: '🛁', blurb: 'Size, finish level and scope to a realistic price range, with a line-by-line breakdown.', live: true },
+  { slug: 'kitchen-remodel-cost', title: 'Kitchen Remodel Cost Calculator', short: 'Kitchen', icon: '🍳', blurb: 'Cabinets, counters, appliances and labor for any kitchen size.', live: true },
+  { slug: 'roof-replacement-cost', title: 'Roof Replacement Cost Calculator', short: 'Roof', icon: '🏠', blurb: 'Home size, pitch and material to a full replacement estimate.', live: true },
+  { slug: 'fence-cost', title: 'Fence Cost Calculator', short: 'Fence', icon: '🪵', blurb: 'Length, height, material and gates for wood, vinyl, chain link and metal.', live: true },
+  { slug: 'deck-cost', title: 'Deck Cost Calculator', short: 'Deck', icon: '🌿', blurb: 'Size, decking material, height, railings and stairs.', live: true },
+  { slug: 'interior-painting-cost', title: 'Interior Painting Cost Calculator', short: 'Painting', icon: '🎨', blurb: 'Walls, ceilings and trim, and what you save doing it yourself.', live: true },
 ];
+export const LIVE = TOOLS.filter((t) => t.live);

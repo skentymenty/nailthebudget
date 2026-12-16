@@ -1,0 +1,78 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does a kitchen remodel cost in 2026?', a: 'The national average is about $27,000, and most homeowners spend between $14,600 and $41,600. A minor refresh can come in under $20,000, while a major upscale remodel with custom cabinets and pro-grade appliances can pass $150,000.' },
+  { q: 'What is the most expensive part of a kitchen remodel?', a: 'Cabinets. They typically take around 30% of the budget, followed by labor, appliances and countertops. Refacing or painting existing cabinets instead of replacing them is the single biggest way to cut cost.' },
+  { q: 'How long does a kitchen remodel take?', a: 'A cosmetic refresh can be done in two to four weeks. A full remodel usually takes six to twelve weeks of construction, plus design and ordering time. Custom cabinets alone can take eight weeks or more to arrive.' },
+  { q: 'Does a kitchen remodel add value to a home?', a: 'Yes, but rarely dollar for dollar. Minor kitchen remodels recover the highest share of their cost at resale, while major upscale remodels recover the least. Remodel for how you will use the kitchen, not purely for resale.' },
+];
+---
+<CalcShell slug="kitchen-remodel-cost" title="Kitchen Remodel Cost Calculator (2026 Prices)" h1="Kitchen Remodel Cost Calculator"
+  description="Free kitchen remodel cost calculator. Enter your kitchen size, scope and finishes to get a realistic 2026 price range, a full breakdown and a quote check."
+  intro="Price your kitchen remodel by size, scope and finish level, from a cabinet refresh to a full gut. Based on 2026 US cost data."
+  faqs={faqs} sources="Ranges draw on 2026 national averages reported by Angi and NerdWallet and Hanley Wood's Cost vs. Value data.">
+  <Fragment slot="inputs">
+    <NumberField name="sqft" label="Kitchen size" unit="sq ft" value={150} min={50} max={600}
+      presets={[['Galley (70)', 70], ['Average (150)', 150], ['Large (250)', 250], ['Open plan (350)', 350]]} />
+    <RadioGroup name="scope" legend="How big is the job?" options={[
+      { value: 'minor', label: 'Refresh', desc: 'Paint or reface cabinets, new counters, sink, hardware and lighting.' },
+      { value: 'mid', label: 'Full remodel', desc: 'New cabinets, counters, flooring, backsplash and fixtures in the same layout.', checked: true },
+      { value: 'major', label: 'Major renovation', desc: 'Gut and redesign, new layout, custom work throughout.' },
+    ]} />
+    <RadioGroup name="tier" legend="Finish level" options={[
+      { value: 'budget', label: 'Budget', desc: 'Stock cabinets, laminate or butcher block, standard appliances.' },
+      { value: 'mid', label: 'Mid-range', desc: 'Semi-custom cabinets, quartz counters, tile backsplash.', checked: true },
+      { value: 'high', label: 'High-end', desc: 'Custom cabinetry, natural stone, designer fixtures.' },
+    ]} />
+    <Region />
+    <Checks legend="Extras" items={[
+      ['appl', 'Replace all appliances'], ['island', 'Add a kitchen island'], ['plumb', 'Move the sink, range or gas line'],
+      ['wall', 'Remove a wall to open up the space'], ['diy', "I'll do the demolition and painting myself"],
+    ]} />
+  </Fragment>
+
+  <h2>How much does a kitchen remodel cost?</h2>
+  <p>Most US kitchen remodels cost between <b>$14,600 and $41,600</b>, with a national average of around <b>$27,000</b>. The spread is huge because "kitchen remodel" can mean anything from new paint and hardware to a gutted room with a new layout.</p>
+  <h3>Cost by type of remodel</h3>
+  <table>
+    <thead><tr><th>Type</th><th>What's included</th><th>Typical cost</th></tr></thead>
+    <tbody>
+      <tr><td>Minor refresh</td><td>Refaced cabinets, new counters, sink, fixtures</td><td>$15,000 to $30,000</td></tr>
+      <tr><td>Mid-range remodel</td><td>New semi-custom cabinets, quartz, flooring, appliances</td><td>$40,000 to $85,000</td></tr>
+      <tr><td>Upscale renovation</td><td>Custom everything, new layout, pro appliances</td><td>$100,000 to $165,000+</td></tr>
+    </tbody>
+  </table>
+  <h3>Where to save, and where not to</h3>
+  <ul>
+    <li><b>Keep the layout.</b> Moving plumbing and gas lines adds thousands before you buy a single cabinet.</li>
+    <li><b>Reface instead of replace.</b> If cabinet boxes are solid, new doors and paint cost a fraction of new cabinets.</li>
+    <li><b>Spend on what you touch.</b> Drawers, hinges and the faucet get used daily, so they are worth upgrading.</li>
+  </ul>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  const RATES: Record<string, [number, number]> = { budget: [90, 160], mid: [150, 260], high: [260, 420] };
+  const SCOPE: Record<string, number> = { minor: 0.55, mid: 1, major: 1.9 };
+  mountCalculator((v) => {
+    const sqft = v.sqft as number, r = Number(v.region), t = v.tier as string;
+    let [lo, hi] = RATES[t].map((x) => x * sqft * SCOPE[v.scope as string]);
+    lo = Math.max(lo, 8000); hi = Math.max(hi, 15000);
+    const ap: Record<string, [number, number]> = { budget: [3000, 6000], mid: [6000, 12000], high: [12000, 30000] };
+    if (v.appl) { lo += ap[t][0]; hi += ap[t][1]; }
+    if (v.island) { lo += 3000; hi += 10000; }
+    if (v.plumb) { lo += 2000; hi += 6000; }
+    if (v.wall) { lo += 4000; hi += 15000; }
+    lo *= r; hi *= r;
+    let note = '';
+    if (v.diy) { note = `Doing the demo and painting yourself saves about $${Math.round(((lo + hi) / 2) * 0.06 / 50) * 50}.`; lo *= 0.94; hi *= 0.94; }
+    return { lo, hi, note, per: { qty: sqft, label: 'sq ft' }, split: [
+      ['Cabinets', 0.3], ['Labor and installation', 0.2], ['Appliances', 0.14], ['Countertops', 0.1], ['Flooring', 0.07],
+      ['Lighting and electrical', 0.06], ['Plumbing', 0.05], ['Backsplash and walls', 0.04], ['Design and permits', 0.04]] };
+  });
+</script>

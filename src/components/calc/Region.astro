@@ -1,0 +1,9 @@
+---
+import SelectField from './SelectField.astro';
+---
+<SelectField name="region" label="Where you live" selected="1" options={[
+  ['0.85', 'Lower-cost area (rural South and Midwest)'],
+  ['1', 'Average-cost area'],
+  ['1.2', 'Higher-cost area (most large metros)'],
+  ['1.4', 'Very high-cost area (NYC, SF Bay, Boston)'],
+]} />

@@ -1,0 +1,11 @@
+---
+interface Opt { value: string; label: string; desc?: string; checked?: boolean }
+interface Props { name: string; legend: string; options: Opt[]; cols?: boolean }
+const { name, legend, options, cols = false } = Astro.props;
+---
+<fieldset class:list={['radios', { cols }]}>
+  <legend>{legend}</legend>
+  {options.map((o) => (
+    <label class="opt"><input type="radio" name={name} value={o.value} checked={o.checked} /> <span><b>{o.label}</b>{o.desc}</span></label>
+  ))}
+</fieldset>

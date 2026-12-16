@@ -1,0 +1,72 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does a new fence cost in 2026?', a: 'Most homeowners spend $2,000 to $5,000 on a fence, but a long privacy fence around a full backyard can easily pass $10,000. Material and total length matter most, followed by height and the number of gates.' },
+  { q: 'What is the cheapest fence to install?', a: 'Chain link is usually the cheapest at around $15 to $30 per linear foot installed. Wood picket and split rail fences are next. Vinyl, aluminum, composite and wrought iron cost more up front but need less upkeep.' },
+  { q: 'How do I measure my fence length?', a: 'Walk the line where the fence will go and measure each side in feet, then add them together. Don\'t subtract gate openings; gates are priced separately but still need the posts. A typical suburban backyard needs 150 to 250 feet.' },
+  { q: 'Do I need a permit to build a fence?', a: 'Often, yes, especially for fences over 6 feet or in front yards. Many HOAs also have rules on height, material and color. Call 811 before digging so underground utilities get marked for free.' },
+];
+---
+<CalcShell slug="fence-cost" title="Fence Cost Calculator (2026 Prices)" h1="Fence Cost Calculator"
+  description="Free fence cost calculator. Enter fence length, height, material and gates for a realistic 2026 installed price range, breakdown and quote check."
+  intro="Price a new fence by length, height and material, with gates and old fence removal. Based on 2026 US installed prices."
+  faqs={faqs} sources="Per-foot ranges draw on 2026 installed-price data reported by NerdWallet, Ergeon and other fence cost surveys.">
+  <Fragment slot="inputs">
+    <NumberField name="ft" label="Fence length" unit="linear ft" value={150} min={20} max={2000}
+      presets={[['Side yard (50)', 50], ['Small yard (150)', 150], ['Full backyard (250)', 250], ['Large lot (400)', 400]]} />
+    <SelectField name="mat" label="Material" selected="wood" options={[
+      ['chain', 'Chain link'], ['wood', 'Wood privacy'], ['picket', 'Wood picket'], ['vinyl', 'Vinyl'],
+      ['alum', 'Aluminum'], ['comp', 'Composite'], ['iron', 'Wrought iron'],
+    ]} />
+    <RadioGroup name="height" legend="Height" cols options={[
+      { value: '0.8', label: '4 ft', desc: 'Pets, gardens, front yards.' },
+      { value: '1', label: '6 ft', desc: 'Standard privacy height.', checked: true },
+      { value: '1.3', label: '8 ft', desc: 'Maximum privacy; check local limits.' },
+    ]} />
+    <NumberField name="gates" label="Walk-through gates" unit="gates" value={1} min={0} max={10} />
+    <NumberField name="dgates" label="Driveway gates" unit="gates" value={0} min={0} max={4} />
+    <Region />
+    <Checks legend="Extras" items={[['remove', 'Remove an old fence'], ['slope', 'Sloped or rocky ground'], ['diy', "I'll install it myself (materials only)"]]} />
+  </Fragment>
+
+  <h2>How much does a fence cost?</h2>
+  <p>Most US homeowners pay <b>$2,000 to $5,000</b> for a new fence. Since fences are priced by the linear foot, length is the biggest factor, and material choice can double or triple the price per foot.</p>
+  <h3>Installed cost by material</h3>
+  <table>
+    <thead><tr><th>Material</th><th>Per linear ft, installed (6 ft)</th><th>Upkeep</th></tr></thead>
+    <tbody>
+      <tr><td>Chain link</td><td>$15 to $30</td><td>Very low</td></tr>
+      <tr><td>Wood picket</td><td>$18 to $35</td><td>Stain every few years</td></tr>
+      <tr><td>Wood privacy</td><td>$28 to $55</td><td>Stain every few years</td></tr>
+      <tr><td>Vinyl</td><td>$30 to $60</td><td>Wash occasionally</td></tr>
+      <tr><td>Aluminum</td><td>$30 to $60</td><td>Very low</td></tr>
+      <tr><td>Composite</td><td>$40 to $70</td><td>Low</td></tr>
+      <tr><td>Wrought iron</td><td>$35 to $75</td><td>Repaint to prevent rust</td></tr>
+    </tbody>
+  </table>
+  <p>Labor is usually $25 to $80 an hour per installer, and makes up roughly half of a typical fence quote.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  const MAT: Record<string, [number, number]> = { chain: [15, 30], wood: [28, 55], picket: [18, 35], vinyl: [30, 60], alum: [30, 60], comp: [40, 70], iron: [35, 75] };
+  mountCalculator((v) => {
+    const ft = v.ft as number, r = Number(v.region), h = Number(v.height);
+    let [lo, hi] = MAT[v.mat as string].map((x) => x * ft * h);
+    if (v.slope) { lo *= 1.1; hi *= 1.2; }
+    lo += (v.gates as number) * 300 + (v.dgates as number) * 1200;
+    hi += (v.gates as number) * 800 + (v.dgates as number) * 3500;
+    if (v.remove) { lo += 3 * ft; hi += 6 * ft; }
+    lo = Math.max(lo * r, 800); hi = Math.max(hi * r, 1500);
+    let note = '';
+    if (v.diy) { note = `Doing the install yourself saves about $${Math.round(((lo + hi) / 2) * 0.5 / 50) * 50}, but budget for a post-hole auger rental and a few weekends.`; lo *= 0.5; hi *= 0.5; }
+    return { lo, hi, note, per: { qty: ft, label: 'linear ft' }, split: v.diy
+      ? [['Panels or pickets', 0.55], ['Posts and concrete', 0.25], ['Gates and hardware', 0.12], ['Tools and rentals', 0.08]]
+      : [['Labor', 0.48], ['Panels or pickets', 0.27], ['Posts and concrete', 0.12], ['Gates and hardware', 0.08], ['Permits and disposal', 0.05]] };
+  });
+</script>

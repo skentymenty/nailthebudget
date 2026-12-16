@@ -1,0 +1,74 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does a new roof cost in 2026?', a: 'The average roof replacement costs about $9,500, with most homeowners paying between $5,800 and $46,000. Asphalt shingles on a simple roof sit at the low end; slate, tile or a steep, complex roof sit at the high end.' },
+  { q: 'How much does a roof cost per square foot?', a: 'Asphalt shingle roofs typically run $4 to $11 per square foot of roof installed, including labor. Metal runs roughly $9 to $16, while clay tile, concrete tile and slate can cost $12 to $30 or more.' },
+  { q: 'Is my roof area the same as my home square footage?', a: 'No. Roof area is larger than the floor area it covers because of the pitch and the overhangs. A typical roof is 10% to 40% bigger than the home footprint, which is why this calculator asks for your roof pitch.' },
+  { q: 'Should I tear off the old roof or layer over it?', a: 'Tearing off costs more up front but lets the roofer inspect and repair the deck, and many codes and warranties require it. Most areas allow at most two layers of shingles, and an overlay can shorten the new roof\'s life.' },
+];
+---
+<CalcShell slug="roof-replacement-cost" title="Roof Replacement Cost Calculator (2026 Prices)" h1="Roof Replacement Cost Calculator"
+  description="Free roof replacement cost calculator. Enter your home size, roof pitch and material for a realistic 2026 price range, cost breakdown and quote check."
+  intro="Estimate a full roof replacement from your home's footprint, roof pitch and material, including tear-off. Based on 2026 US cost data."
+  faqs={faqs} sources="Ranges draw on 2026 roof replacement data reported by NerdWallet and Angi plus typical regional roofing labor rates.">
+  <Fragment slot="inputs">
+    <NumberField name="sqft" label="Home footprint (ground floor area)" unit="sq ft" value={1800} min={500} max={6000}
+      presets={[['Small (1,200)', 1200], ['Average (1,800)', 1800], ['Large (2,600)', 2600], ['Very large (3,500)', 3500]]} />
+    <RadioGroup name="pitch" legend="Roof pitch" options={[
+      { value: '1.05', label: 'Low slope', desc: 'Nearly flat or gentle, easy to walk on.' },
+      { value: '1.15', label: 'Medium', desc: 'The most common pitch on US homes.', checked: true },
+      { value: '1.35', label: 'Steep', desc: 'Hard to walk on; needs extra safety gear.' },
+    ]} />
+    <SelectField name="mat" label="Roofing material" selected="arch" options={[
+      ['3tab', 'Asphalt shingles, 3-tab'], ['arch', 'Asphalt shingles, architectural'], ['metal', 'Standing seam metal'],
+      ['tile', 'Clay or concrete tile'], ['slate', 'Slate'], ['wood', 'Wood shakes'],
+    ]} />
+    <Region />
+    <Checks legend="Extras" items={[
+      ['tear', 'Tear off the old roof'], ['complex', 'Complex roof (lots of valleys, dormers or skylights)'], ['deck', 'Replace some rotted decking'],
+      ['gutters', 'New gutters and downspouts'], ['story', 'Home is two stories or taller'],
+    ]} />
+  </Fragment>
+
+  <h2>How much does a roof replacement cost?</h2>
+  <p>Most US roof replacements cost between <b>$5,800 and $46,000</b>, with an average of about <b>$9,500</b>. Material choice and roof size explain most of the difference, followed by how steep and complicated the roof is.</p>
+  <h3>Cost by roofing material</h3>
+  <table>
+    <thead><tr><th>Material</th><th>Installed, per sq ft</th><th>Lifespan</th></tr></thead>
+    <tbody>
+      <tr><td>Asphalt shingles</td><td>$4 to $8</td><td>15 to 30 years</td></tr>
+      <tr><td>Metal</td><td>$9 to $16</td><td>50 to 75 years</td></tr>
+      <tr><td>Wood shakes</td><td>$8 to $15</td><td>30 to 50 years</td></tr>
+      <tr><td>Clay or concrete tile</td><td>$12 to $25</td><td>50 to 100 years</td></tr>
+      <tr><td>Slate</td><td>$18 to $35</td><td>100+ years</td></tr>
+    </tbody>
+  </table>
+  <h3>Roofers price by the "square"</h3>
+  <p>Quotes often use <b>squares</b>, where one square is 100 square feet of roof. A 2,000 sq ft roof is 20 squares. If your quote is per square, divide by 100 to compare it with the per-square-foot numbers above.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  const MAT: Record<string, [number, number]> = { '3tab': [4, 6], arch: [5, 8], metal: [9, 16], tile: [12, 25], slate: [18, 35], wood: [8, 15] };
+  mountCalculator((v) => {
+    const area = (v.sqft as number) * 1.1 * Number(v.pitch); // 10% overhang allowance
+    const r = Number(v.region);
+    let [lo, hi] = MAT[v.mat as string].map((x) => x * area);
+    if (Number(v.pitch) > 1.3) { lo *= 1.1; hi *= 1.15; }
+    if (v.complex) { lo *= 1.1; hi *= 1.2; }
+    if (v.story) { lo *= 1.05; hi *= 1.1; }
+    if (v.tear) { lo += 1 * area; hi += 2 * area; }
+    if (v.deck) { lo += 500; hi += 2500; }
+    if (v.gutters) { lo += 1200; hi += 3500; }
+    lo = Math.max(lo * r, 4000); hi = Math.max(hi * r, 7000);
+    const squares = Math.round(area / 100);
+    return { lo, hi, per: { qty: squares, label: 'square (100 sq ft)' }, note: `Estimated roof area: about ${Math.round(area).toLocaleString()} sq ft (${squares} squares).`, split: [
+      ['Labor', 0.45], ['Roofing material', 0.3], ['Underlayment and flashing', 0.08], ['Tear-off and disposal', 0.07],
+      ['Ventilation and trim', 0.04], ['Permits', 0.02], ['Contingency', 0.04]] };
+  });
+</script>

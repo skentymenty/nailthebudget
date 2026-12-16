@@ -1,0 +1,8 @@
+---
+interface Props { name: string; label: string; unit: string; value: number; min: number; max: number; presets?: [string, number][] }
+const { name, label, unit, value, min, max, presets = [] } = Astro.props;
+---
+<label class="field">{label}
+  <div class="size-row"><input type="number" name={name} min={min} max={max} value={value} inputmode="numeric" /> <span>{unit}</span></div>
+  {presets.length > 0 && <div class="chips">{presets.map(([l, v]) => <button type="button" data-set={`${name}=${v}`}>{l}</button>)}</div>}
+</label>

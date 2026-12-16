@@ -1,0 +1,75 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does it cost to build a deck in 2026?', a: 'A typical ground-level pressure-treated deck costs $20 to $35 per square foot installed, so a 12×16 deck runs about $4,000 to $7,000 before railings and stairs. Composite decks cost $30 to $60 per square foot, and raised or second-story decks cost considerably more.' },
+  { q: 'Is composite decking worth the extra cost?', a: 'Composite costs more up front but doesn\'t need staining or sealing and resists rot and splinters. Over 15 to 20 years, the savings on maintenance often close much of the price gap with pressure-treated wood.' },
+  { q: 'Why do raised decks cost so much more?', a: 'Taller decks need bigger posts, deeper footings, more bracing, railings on every open side, and stairs. Second-story decks also need stronger connections to the house and stricter inspections, which can more than double the per-foot price.' },
+  { q: 'Do I need a permit for a deck?', a: 'Most areas require a permit for any deck attached to the house or more than about 30 inches off the ground. Permits typically cost a few hundred dollars and include inspections of footings and framing.' },
+];
+---
+<CalcShell slug="deck-cost" title="Deck Cost Calculator (2026 Prices)" h1="Deck Cost Calculator"
+  description="Free deck cost calculator. Enter deck size, decking material, height, railings and stairs for a realistic 2026 price range, breakdown and quote check."
+  intro="Estimate a new deck by size, decking material and height, with railings and stairs. Based on 2026 US installed prices."
+  faqs={faqs} sources="Per-square-foot ranges draw on 2026 deck construction cost guides and typical contractor pricing.">
+  <Fragment slot="inputs">
+    <NumberField name="sqft" label="Deck size" unit="sq ft" value={192} min={40} max={2000}
+      presets={[['10×10 (100)', 100], ['12×16 (192)', 192], ['16×20 (320)', 320], ['20×24 (480)', 480]]} />
+    <SelectField name="mat" label="Decking material" selected="pt" options={[
+      ['pt', 'Pressure-treated wood'], ['cedar', 'Cedar or redwood'], ['comp', 'Composite'], ['pvc', 'PVC or capped composite'],
+    ]} />
+    <RadioGroup name="height" legend="Height off the ground" options={[
+      { value: 'ground', label: 'Ground level', desc: 'Under about 30 inches.', checked: true },
+      { value: 'raised', label: 'Raised', desc: 'Off a back door with a few steps down.' },
+      { value: 'second', label: 'Second story', desc: 'Attached to an upper floor.' },
+    ]} />
+    <NumberField name="rail" label="Railing length" unit="linear ft" value={30} min={0} max={500} />
+    <RadioGroup name="railtype" legend="Railing type" cols options={[
+      { value: 'wood', label: 'Wood', checked: true }, { value: 'metal', label: 'Metal, cable or composite' },
+    ]} />
+    <NumberField name="steps" label="Stair steps" unit="steps" value={3} min={0} max={30} />
+    <Region />
+    <Checks legend="Extras" items={[['remove', 'Remove an old deck'], ['light', 'Built-in lighting'], ['diy', "I'll build it myself (materials only)"]]} />
+  </Fragment>
+
+  <h2>How much does a deck cost?</h2>
+  <p>Most ground-level decks cost <b>$20 to $60 per square foot</b> installed depending on material, so a common 12×16 deck runs roughly <b>$4,000 to $11,500</b> before railings and stairs. Height is the hidden cost driver: the higher the deck, the more structure it needs.</p>
+  <h3>Cost by decking material</h3>
+  <table>
+    <thead><tr><th>Material</th><th>Installed, per sq ft</th><th>Maintenance</th></tr></thead>
+    <tbody>
+      <tr><td>Pressure-treated</td><td>$20 to $35</td><td>Seal or stain every 2 to 3 years</td></tr>
+      <tr><td>Cedar or redwood</td><td>$28 to $55</td><td>Seal every 1 to 2 years</td></tr>
+      <tr><td>Composite</td><td>$30 to $60</td><td>Wash once or twice a year</td></tr>
+      <tr><td>PVC or capped composite</td><td>$45 to $75</td><td>Wash once or twice a year</td></tr>
+    </tbody>
+  </table>
+  <h3>Railings and stairs</h3>
+  <p>Wood railings typically cost $30 to $70 per linear foot installed, while metal, cable or composite railings run $60 to $150. Each stair step adds roughly $100 to $400.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  const MAT: Record<string, [number, number]> = { pt: [20, 35], cedar: [28, 55], comp: [30, 60], pvc: [45, 75] };
+  const HEIGHT: Record<string, [number, number]> = { ground: [0, 0], raised: [10, 15], second: [25, 40] };
+  mountCalculator((v) => {
+    const sqft = v.sqft as number, r = Number(v.region);
+    const [m0, m1] = MAT[v.mat as string], [h0, h1] = HEIGHT[v.height as string];
+    let lo = (m0 + h0) * sqft, hi = (m1 + h1) * sqft;
+    const rail = v.rail as number, metal = v.railtype === 'metal';
+    lo += rail * (metal ? 60 : 30); hi += rail * (metal ? 150 : 70);
+    lo += (v.steps as number) * 100; hi += (v.steps as number) * 400;
+    if (v.remove) { lo += 1000; hi += 3000; }
+    if (v.light) { lo += 800; hi += 2500; }
+    lo = Math.max(lo * r, 2500); hi = Math.max(hi * r, 4000);
+    let note = '';
+    if (v.diy) { note = `Building it yourself saves about $${Math.round(((lo + hi) / 2) * 0.55 / 50) * 50}. Raised and second-story decks are best left to a pro.`; lo *= 0.45; hi *= 0.45; }
+    return { lo, hi, note, per: { qty: sqft, label: 'sq ft' }, split: v.diy
+      ? [['Decking boards', 0.45], ['Framing lumber', 0.25], ['Footings and hardware', 0.15], ['Railings and stairs', 0.15]]
+      : [['Labor', 0.45], ['Decking boards', 0.22], ['Framing and footings', 0.15], ['Railings and stairs', 0.12], ['Permits and disposal', 0.06]] };
+  });
+</script>

@@ -1,0 +1,68 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does it cost to paint a house interior in 2026?', a: 'Professional interior painting typically costs $2 to $6 per square foot of floor area, so a 1,500 sq ft home runs roughly $3,000 to $9,000 for walls, depending on whether ceilings and trim are included and how much prep is needed.' },
+  { q: 'How much does it cost to paint one room?', a: 'A typical 12×12 bedroom costs about $400 to $1,000 for walls by a pro, or $100 to $200 in paint and supplies if you do it yourself. Adding the ceiling and trim can nearly double the price.' },
+  { q: 'How much paint do I need?', a: 'One gallon covers roughly 350 to 400 square feet of wall per coat. Most rooms need two coats, so a 12×12 bedroom with 8-foot ceilings needs about two gallons for the walls.' },
+  { q: 'Is it worth hiring a painter?', a: 'Labor is 70% to 85% of a painting quote, so DIY saves the most money of almost any home project. Hire a pro for high ceilings, stairwells, lots of trim, or when your time is worth more than the savings.' },
+];
+---
+<CalcShell slug="interior-painting-cost" title="Interior Painting Cost Calculator (2026 Prices)" h1="Interior Painting Cost Calculator"
+  description="Free interior painting cost calculator. Enter the area, surfaces and paint quality for a realistic 2026 price range for a pro or DIY, plus a quote check."
+  intro="See what it costs to have rooms painted by a pro, and how much you'd save doing it yourself. Based on 2026 US prices."
+  faqs={faqs} sources="Ranges draw on 2026 interior painting price guides and typical painter rates.">
+  <Fragment slot="inputs">
+    <NumberField name="sqft" label="Floor area to paint" unit="sq ft" value={500} min={60} max={8000}
+      presets={[['One room (150)', 150], ['A few rooms (500)', 500], ['Whole floor (1,000)', 1000], ['Whole house (2,000)', 2000]]} />
+    <Checks legend="What's being painted" items={[['ceil', 'Ceilings'], ['trim', 'Trim, baseboards and doors']]} />
+    <RadioGroup name="quality" legend="Paint quality" cols options={[
+      { value: '1', label: 'Standard', checked: true }, { value: '1.1', label: 'Premium' },
+    ]} />
+    <RadioGroup name="prep" legend="Wall condition" options={[
+      { value: '1', label: 'Good', desc: 'Same color family, few nail holes.', checked: true },
+      { value: '1.2', label: 'Needs work', desc: 'Dark-to-light color change, patching, peeling.' },
+    ]} />
+    <Region />
+    <Checks legend="Extras" items={[['high', 'Ceilings over 9 ft or a stairwell'], ['furn', 'Painter moves furniture'], ['diy', "I'll paint it myself"]]} />
+  </Fragment>
+
+  <h2>How much does interior painting cost?</h2>
+  <p>Hiring a painter typically costs <b>$2 to $6 per square foot</b> of floor area. Walls alone sit at the low end; adding ceilings, trim and heavy prep pushes you toward the top. Doing it yourself costs only paint and supplies, often under $1 per square foot.</p>
+  <h3>Typical costs by project size</h3>
+  <table>
+    <thead><tr><th>Project</th><th>Pro, walls only</th><th>Pro, walls + ceiling + trim</th></tr></thead>
+    <tbody>
+      <tr><td>One bedroom (150 sq ft)</td><td>$400 to $1,000</td><td>$700 to $1,600</td></tr>
+      <tr><td>Living room (300 sq ft)</td><td>$700 to $1,800</td><td>$1,300 to $3,000</td></tr>
+      <tr><td>Whole home (1,500 sq ft)</td><td>$3,000 to $7,500</td><td>$5,500 to $12,000</td></tr>
+    </tbody>
+  </table>
+  <p>Paint itself is usually $30 to $80 a gallon, and one gallon covers about 350 to 400 square feet of wall per coat.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  mountCalculator((v) => {
+    const sqft = v.sqft as number, r = Number(v.region);
+    let lo = 2 * sqft, hi = 4 * sqft;
+    if (v.ceil) { lo += 1 * sqft; hi += 1.5 * sqft; }
+    if (v.trim) { lo += 0.75 * sqft; hi += 1.5 * sqft; }
+    const mult = Number(v.quality) * Number(v.prep) * (v.high ? 1.15 : 1);
+    lo *= mult; hi *= mult;
+    if (v.furn) { lo += 150; hi += 500; }
+    lo = Math.max(lo * r, 350); hi = Math.max(hi * r, 700);
+    if (v.diy) {
+      const coats = (v.ceil ? 1.3 : 1) * (v.trim ? 1.15 : 1) * Number(v.quality);
+      const dlo = Math.max(0.35 * sqft * coats, 80), dhi = Math.max(0.8 * sqft * coats, 150);
+      return { lo: dlo, hi: dhi, per: { qty: sqft, label: 'sq ft' },
+        note: `Doing it yourself saves about $${Math.round(((lo + hi - dlo - dhi) / 2) / 50) * 50} compared with hiring a painter.`,
+        split: [['Paint', 0.6], ['Primer', 0.12], ['Rollers, brushes and trays', 0.13], ['Tape, drop cloths and patching', 0.15]] };
+    }
+    return { lo, hi, per: { qty: sqft, label: 'sq ft' }, split: [['Labor', 0.75], ['Paint and primer', 0.15], ['Prep and supplies', 0.07], ['Cleanup', 0.03]] };
+  });
+</script>

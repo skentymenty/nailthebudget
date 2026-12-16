@@ -4,10 +4,14 @@ import { TOOLS } from '../lib/tools';
 <div class="grid">
   {TOOLS.map((t) => (
     <a class={`card tool-card${t.live ? '' : ' soon'}`} href={t.live ? `/calculators/${t.slug}/` : undefined}>
-      <span class="tag">{t.live ? 'Live ✦ Free' : 'Coming soon'}</span>
+      <div class="tc-top"><span class="ico">{t.icon}</span><span class="tag">{t.live ? 'Live ✦ Free' : 'Coming soon'}</span></div>
       <h3>{t.title}</h3>
       <span class="muted">{t.blurb}</span>
       {t.live && <span class="arrow">Open calculator →</span>}
     </a>
   ))}
 </div>
+<style>
+  .tc-top { display: flex; justify-content: space-between; align-items: center; }
+  .ico { font-size: 1.8rem; line-height: 1; }
+</style>

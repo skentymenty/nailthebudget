@@ -1,0 +1,8 @@
+---
+interface Props { legend: string; items: [string, string][] }
+const { legend, items } = Astro.props;
+---
+<fieldset>
+  <legend>{legend}</legend>
+  {items.map(([name, label]) => <label class="opt"><input type="checkbox" name={name} /> <span>{label}</span></label>)}
+</fieldset>

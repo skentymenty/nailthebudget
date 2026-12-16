@@ -1,0 +1,7 @@
+---
+interface Props { name: string; label: string; options: [string, string][]; selected?: string }
+const { name, label, options, selected } = Astro.props;
+---
+<label class="field">{label}
+  <select name={name}>{options.map(([v, l]) => <option value={v} selected={v === selected}>{l}</option>)}</select>
+</label>
