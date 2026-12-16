@@ -3,40 +3,72 @@ import Base from '../layouts/Base.astro';
 import ToolGrid from '../components/ToolGrid.astro';
 import { SITE } from '../lib/site';
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `https://${SITE.domain}/` };
+const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting', 'Flooring', 'Windows'];
 ---
 <Base title={SITE.name} jsonLd={jsonLd}>
   <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow">Free cost calculators for US homeowners</span>
-      <h1>Know what it should cost<br />before anyone quotes you.</h1>
-      <p class="lead muted">Plug in your project and get an honest price range, a breakdown of where the money goes, and what you could save doing parts yourself. No sign-up, no sales calls.</p>
-      <a class="btn alt" href="/calculators/bathroom-remodel-cost/">Try the bathroom calculator</a>
-      <a class="btn ghost" href="/calculators/">See all calculators</a>
+    <svg class="orb orb-a" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ga" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d9dcef"/><stop offset=".7" stop-color="#8e93b8"/><stop offset="1" stop-color="#e9e4ff"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#ga)"/></svg>
+    <svg class="star star-a" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#b9bfd3"/><stop offset=".6" stop-color="#f4f5fa"/><stop offset="1" stop-color="#8f98b0"/></linearGradient></defs><path d="M50 0C53 35 65 47 100 50 65 53 53 65 50 100 47 65 35 53 0 50 35 47 47 35 50 0z" fill="url(#gs)"/></svg>
+    <svg class="star star-b" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C53 35 65 47 100 50 65 53 53 65 50 100 47 65 35 53 0 50 35 47 47 35 50 0z" fill="url(#gs)"/></svg>
+
+    <div class="wrap hero-inner">
+      <span class="eyebrow">Free cost calculators · US homes · 2026 prices</span>
+      <h1>Know what it <span class="chrome-text">should cost</span><br />before anyone quotes&nbsp;you.</h1>
+      <p class="lead muted">Plug in your project and get an honest price range, a breakdown of where the money goes, and what you could save doing parts yourself. No sign-up. No sales calls.</p>
+      <div class="ctas">
+        <a class="btn alt" href="/calculators/bathroom-remodel-cost/">✦ Price my bathroom</a>
+        <a class="btn ghost" href="/calculators/">All calculators</a>
+      </div>
     </div>
   </section>
 
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {[0, 1].map(() => ticker.map((t) => <span>{t} <i>✦</i></span>))}
+    </div>
+  </div>
+
   <section class="wrap">
-    <h2>Project calculators</h2>
+    <div class="section-head">
+      <h2>Project calculators</h2>
+      <span class="mono muted">06 tools · new every week</span>
+    </div>
     <ToolGrid />
   </section>
 
   <section class="wrap how">
-    <h2>How our estimates work</h2>
+    <div class="section-head"><h2>How our estimates work</h2></div>
     <div class="grid">
-      <div class="card"><h3>Real 2026 price data</h3><p class="muted">We start from published national cost surveys and contractor rates, and show our sources on every calculator.</p></div>
-      <div class="card"><h3>Adjusted for where you live</h3><p class="muted">Labor costs swing a lot between regions, so every estimate lets you pick your local cost level.</p></div>
-      <div class="card"><h3>Ranges, not fake precision</h3><p class="muted">No one can price your job to the dollar online. We give a realistic low-to-high range so you can spot a bad quote.</p></div>
+      <div class="card step"><span class="num">01</span><h3>Real 2026 price data</h3><p class="muted">We start from published national cost surveys and contractor rates, and cite our sources on every calculator.</p></div>
+      <div class="card step"><span class="num">02</span><h3>Tuned to where you live</h3><p class="muted">Labor costs swing a lot between regions, so every estimate adjusts for your local cost level.</p></div>
+      <div class="card step"><span class="num">03</span><h3>Ranges, not fake precision</h3><p class="muted">Nobody can price your job to the dollar online. You get a realistic low-to-high range so a bad quote stands out.</p></div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { padding: 72px 0 56px; background:
-    linear-gradient(transparent 31px, rgba(31,45,61,.05) 32px) 0 0 / 100% 32px,
-    linear-gradient(90deg, transparent 31px, rgba(31,45,61,.05) 32px) 0 0 / 32px 100%; border-bottom: 1px solid var(--line); }
-  .lead { font-size: 1.2rem; max-width: 620px; margin-bottom: 1.6em; }
-  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); margin-left: 8px; }
-  .btn.ghost:hover { background: var(--ink); color: #fff; }
-  .how h3 { margin-top: 0; }
-  @media (max-width: 520px) { .btn.ghost { margin: 10px 0 0; } }
+  .hero { position: relative; padding: 70px 0 84px; overflow: hidden; }
+  .hero-inner { position: relative; z-index: 1; }
+  .lead { font-size: 1.18rem; max-width: 600px; margin-bottom: 2em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .orb, .star { position: absolute; pointer-events: none; filter: drop-shadow(0 18px 30px rgba(80,60,170,.25)); }
+  .orb-a { width: 230px; right: -30px; top: 24px; opacity: .95; animation: float 9s ease-in-out infinite; }
+  .star-a { width: 110px; right: 12%; top: 300px; animation: float 7s ease-in-out infinite reverse, spin 30s linear infinite; }
+  .star-b { width: 50px; right: 30%; top: 420px; animation: float 6s ease-in-out infinite; }
+  @media (max-width: 900px) { .orb-a { width: 150px; right: -30px; top: 10px; opacity: .6; } .star-a { display: none; } .star-b { top: 20px; right: 40%; } }
+  @keyframes float { 50% { transform: translateY(-14px); } }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  .ticker { overflow: hidden; border-block: 1px solid rgba(14,16,32,.9); background: var(--ink); color: #fff; padding: 14px 0; margin-bottom: 64px; }
+  .ticker-track { display: flex; width: max-content; animation: scroll 32s linear infinite; }
+  .ticker span { font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; padding: 0 22px; white-space: nowrap; }
+  .ticker i { font-style: normal; background: var(--iri); -webkit-background-clip: text; background-clip: text; color: transparent; margin-left: 22px; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .section-head h2 { margin: 0; }
+  .mono { font-family: var(--mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; }
+  .how { margin-top: 80px; }
+  .step h3 { margin-top: 10px; }
+  .num { font-family: var(--display); font-size: 2.4rem; font-weight: 700; line-height: 1; background: var(--iri-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 </style>

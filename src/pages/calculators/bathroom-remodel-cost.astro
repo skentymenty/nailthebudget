@@ -94,7 +94,7 @@ const jsonLd = [
         </fieldset>
       </form>
 
-      <div class="card result" aria-live="polite">
+      <div class="card result" id="result" aria-live="polite">
         <span class="eyebrow">Your estimate</span>
         <div class="range"><span id="low">$0</span><span class="dash">to</span><span id="high">$0</span></div>
         <p class="muted small">Typical cost: <b id="mid">$0</b> · about <span id="psf">$0</span> per sq ft</p>
@@ -104,6 +104,8 @@ const jsonLd = [
         <p class="small muted">Planning estimate only. Get at least three written quotes before you hire.</p>
       </div>
     </div>
+
+    <a class="mbar" href="#result"><span id="m-range">$0 to $0</span><span class="mbar-cta">Breakdown ↓</span></a>
 
     <div class="ad-slot" aria-hidden="true">Advertisement</div>
 
@@ -178,6 +180,7 @@ const jsonLd = [
     $('#low').textContent = usd(lo);
     $('#high').textContent = usd(hi);
     $('#mid').textContent = usd(mid);
+    $('#m-range').textContent = `${usd(lo)} to ${usd(hi)}`;
     $('#psf').textContent = '$' + Math.round(mid / sqft);
     $('#breakdown').querySelector('tbody')!.innerHTML = SPLIT.map(([k, p]) =>
       `<tr><td>${k}</td><td style="text-align:right">${usd(mid * p)}</td></tr>`).join('');
@@ -193,27 +196,51 @@ const jsonLd = [
 </script>
 
 <style>
-  .calc { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; margin: 28px 0; }
-  @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
+  .calc { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; margin: 30px 0; }
+  @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } .result { position: static !important; } }
   .inputs label, .inputs legend { font-weight: 650; display: block; }
-  .inputs > label, .inputs fieldset { margin-bottom: 22px; }
+  .inputs > label, .inputs fieldset { margin-bottom: 24px; }
   fieldset { border: 0; padding: 0; margin: 0; }
-  legend { margin-bottom: 8px; }
-  .size-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
-  input[type=number], select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
-  input[type=number] { width: 110px; }
-  select { width: 100%; margin-top: 8px; }
+  legend { margin-bottom: 10px; font-family: var(--mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; }
+  .inputs > label { font-family: var(--mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; }
+  .size-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 1rem; }
+  input[type=number], select { font: inherit; font-family: var(--sans); font-size: 1rem; text-transform: none; letter-spacing: 0; padding: 12px 16px; border: 1px solid #fff; border-radius: 14px;
+    background: rgba(255,255,255,.85); color: var(--ink); box-shadow: 0 2px 8px rgba(80,60,170,.08) inset; }
+  input[type=number]:focus, select:focus { outline: 2px solid var(--volt); outline-offset: 2px; }
+  input[type=number] { width: 120px; font-family: var(--display); font-weight: 600; }
+  select { width: 100%; margin-top: 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #f7f2e8; cursor: pointer; color: var(--ink); }
-  .chips button:hover { border-color: var(--ink); }
-  .opt { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
-  .opt:hover { background: #f7f2e8; }
-  .opt input { margin-top: 6px; accent-color: var(--ink); }
-  .opt b { display: block; }
-  .result { position: sticky; top: 84px; border-top: 5px solid var(--pencil); }
-  .range { font-family: var(--serif); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
-  .dash { font-size: 1rem; color: var(--ink-soft); font-family: var(--sans); font-weight: 500; }
-  .small { font-size: 0.88rem; }
-  .result h3 { margin-top: 1.2em; }
-  .result table td { padding: 7px 0; }
+  .chips button { font-family: var(--sans); font-size: 0.84rem; font-weight: 550; text-transform: none; letter-spacing: 0; padding: 7px 14px; border-radius: 999px; border: 1px solid #fff;
+    background: rgba(255,255,255,.7); cursor: pointer; color: var(--ink); transition: background .2s; }
+  .chips button:hover { background: var(--iri); }
+  .opt { display: flex !important; gap: 12px; align-items: flex-start; font-weight: 400 !important; padding: 11px 14px; margin-bottom: 6px; border-radius: 16px; cursor: pointer;
+    border: 1px solid transparent; transition: background .2s, border-color .2s; }
+  .opt:hover { background: rgba(255,255,255,.6); }
+  .opt:has(input:checked) { background: rgba(255,255,255,.9); border-color: #fff; box-shadow: 0 8px 20px -12px rgba(109,74,255,.5); }
+  .opt input { margin-top: 5px; accent-color: var(--volt); width: 17px; height: 17px; flex: none; }
+  .opt b { display: block; font-weight: 650; }
+
+  /* Dark "LCD" result panel with chrome edge */
+  .result { position: sticky; top: 96px; color: #e9ebf7; border: 1px solid transparent;
+    background: radial-gradient(120% 80% at 20% 0%, #262a4d 0%, #0e1020 60%) padding-box, var(--chrome) border-box;
+    box-shadow: 0 30px 70px -25px rgba(14,16,32,.6), 0 0 0 6px rgba(255,255,255,.35); }
+  .result .eyebrow { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.15); color: #fff; box-shadow: none; }
+  .result .eyebrow::before { color: var(--ice); }
+  .range { font-family: var(--display); font-size: clamp(1.9rem, 4vw, 2.7rem); font-weight: 700; letter-spacing: -0.04em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; line-height: 1.1; }
+  .range span:not(.dash) { background: linear-gradient(100deg, #e4dcff, #a9ecff 45%, #bff5dc 70%, #ffc4ec); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dash { font-size: .8rem; color: #8e93b8; font-family: var(--mono); font-weight: 400; text-transform: uppercase; letter-spacing: .1em; }
+  .result .muted { color: #a6abc9; }
+  .result b { color: #fff; }
+  .small { font-size: 0.86rem; }
+  .result h3 { margin-top: 1.4em; font-size: .74rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; color: #a6abc9; font-weight: 700; }
+  .result table { margin-top: .4em; }
+  .result table td { padding: 8px 0; border-color: rgba(255,255,255,.08); font-size: .93rem; }
+  .result table td:last-child { font-family: var(--mono); color: #fff; }
+  .mbar { display: none; }
+  @media (max-width: 860px) {
+    .mbar { display: flex; justify-content: space-between; align-items: center; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30;
+      padding: 14px 20px; border-radius: 999px; text-decoration: none; color: #fff; background: linear-gradient(180deg, #2a2e4d, #0e1020); box-shadow: 0 16px 40px -12px rgba(14,16,32,.6), 0 0 0 1px rgba(255,255,255,.2) inset; }
+    .mbar span:first-child { font-family: var(--display); font-weight: 700; letter-spacing: -0.03em; background: linear-gradient(100deg, #e4dcff, #a9ecff 50%, #ffc4ec); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .mbar-cta { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; }
+  }
 </style>
