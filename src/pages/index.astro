@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import { SITE } from '../lib/site';
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `https://${SITE.domain}/` };
+---
+<Base title={SITE.name} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free cost calculators for US homeowners</span>
+      <h1>Know what it should cost<br />before anyone quotes you.</h1>
+      <p class="lead muted">Plug in your project and get an honest price range, a breakdown of where the money goes, and what you could save doing parts yourself. No sign-up, no sales calls.</p>
+      <a class="btn alt" href="/calculators/bathroom-remodel-cost/">Try the bathroom calculator</a>
+      <a class="btn ghost" href="/calculators/">See all calculators</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Project calculators</h2>
+    <ToolGrid />
+  </section>
+
+  <section class="wrap how">
+    <h2>How our estimates work</h2>
+    <div class="grid">
+      <div class="card"><h3>Real 2026 price data</h3><p class="muted">We start from published national cost surveys and contractor rates, and show our sources on every calculator.</p></div>
+      <div class="card"><h3>Adjusted for where you live</h3><p class="muted">Labor costs swing a lot between regions, so every estimate lets you pick your local cost level.</p></div>
+      <div class="card"><h3>Ranges, not fake precision</h3><p class="muted">No one can price your job to the dollar online. We give a realistic low-to-high range so you can spot a bad quote.</p></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 72px 0 56px; background:
+    linear-gradient(transparent 31px, rgba(31,45,61,.05) 32px) 0 0 / 100% 32px,
+    linear-gradient(90deg, transparent 31px, rgba(31,45,61,.05) 32px) 0 0 / 32px 100%; border-bottom: 1px solid var(--line); }
+  .lead { font-size: 1.2rem; max-width: 620px; margin-bottom: 1.6em; }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); margin-left: 8px; }
+  .btn.ghost:hover { background: var(--ink); color: #fff; }
+  .how h3 { margin-top: 0; }
+  @media (max-width: 520px) { .btn.ghost { margin: 10px 0 0; } }
+</style>

@@ -1,0 +1,90 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+
+:root {
+  --ink: #1f2d3d;
+  --ink-soft: #4a5a6b;
+  --paper: #fbf8f2;
+  --card: #ffffff;
+  --line: #e6dfd2;
+  --pencil: #f5b700;
+  --pencil-deep: #c98f00;
+  --accent: #d9480f;
+  --ok: #2b8a3e;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(31, 45, 61, 0.06), 0 8px 24px rgba(31, 45, 61, 0.06);
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --max: 1120px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+}
+img { max-width: 100%; height: auto; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: #a93a0c; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; letter-spacing: -0.01em; margin: 1.6em 0 0.5em; }
+h1 { font-size: clamp(2.1rem, 4.5vw, 3.3rem); font-weight: 650; margin-top: 0; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0 0 1em; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+.prose { max-width: 720px; }
+.muted { color: var(--ink-soft); }
+.eyebrow {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--pencil-deep); margin-bottom: 0.6rem;
+}
+
+/* Header */
+.site-header { border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 10; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 1.25rem; }
+.brand:hover { color: var(--ink); }
+.brand img { width: 30px; height: 30px; }
+.nav { display: flex; gap: 22px; }
+.nav a { color: var(--ink); text-decoration: none; font-weight: 550; font-size: 0.95rem; }
+.nav a:hover { color: var(--accent); }
+@media (max-width: 640px) { .nav a.hide-sm { display: none; } .nav { gap: 14px; } }
+
+/* Footer */
+.site-footer { margin-top: 80px; border-top: 1px solid var(--line); padding: 36px 0 48px; font-size: 0.92rem; color: var(--ink-soft); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.site-footer a { color: var(--ink-soft); }
+
+/* Buttons and cards */
+.btn {
+  display: inline-block; background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px;
+  font-weight: 650; text-decoration: none; border: 0; cursor: pointer; font-size: 1rem;
+}
+.btn:hover { background: #121c27; color: #fff; }
+.btn.alt { background: var(--pencil); color: var(--ink); }
+.btn.alt:hover { background: var(--pencil-deep); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.tool-card { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 6px; transition: transform .15s ease; }
+.tool-card:hover { transform: translateY(-2px); color: var(--ink); }
+.tool-card .tag { font-size: 0.8rem; font-weight: 650; color: var(--ok); }
+.tool-card.soon { opacity: 0.6; pointer-events: none; }
+.tool-card.soon .tag { color: var(--ink-soft); }
+.tool-card h3 { margin: 4px 0 0; }
+
+/* Ad slots: reserved space prevents layout shift once ads are live */
+.ad-slot { min-height: 250px; margin: 32px 0; display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--line); border-radius: var(--radius); color: #b8ad99; font-size: 0.8rem; letter-spacing: .06em; text-transform: uppercase; }
+
+table { width: 100%; border-collapse: collapse; margin: 1em 0 1.5em; font-size: 0.95rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 650; background: #f4efe4; }
+.breadcrumbs { font-size: 0.88rem; color: var(--ink-soft); margin: 24px 0 12px; }
+.breadcrumbs a { color: var(--ink-soft); }

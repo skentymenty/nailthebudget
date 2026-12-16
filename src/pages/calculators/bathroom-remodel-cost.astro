@@ -1,0 +1,219 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const updated = 'December 2026';
+const faqs = [
+  {
+    q: 'How much does a bathroom remodel cost in 2026?',
+    a: 'Most US bathroom remodels cost between $6,000 and $18,000, with a national average of around $12,000. A cosmetic refresh of a small bathroom can come in under $5,000, while a large primary bathroom with high-end finishes can pass $40,000.',
+  },
+  {
+    q: 'What is the cost per square foot to remodel a bathroom?',
+    a: 'Expect roughly $70 to $400 per square foot, with about $120 per square foot being typical. Small bathrooms cost more per square foot because plumbing, fixtures and labor setup cost about the same regardless of room size.',
+  },
+  {
+    q: 'What is the most expensive part of a bathroom remodel?',
+    a: 'Labor, which is usually 40% to 65% of the total. After that, the shower or tub and the vanity are the biggest material costs. Moving plumbing to a new location is the add-on that most often blows up a budget.',
+  },
+  {
+    q: 'How can I save money on a bathroom remodel?',
+    a: 'Keep the toilet, shower and sink where they are, choose a prefabricated shower surround instead of custom tile, buy a stock vanity, and do the demolition and painting yourself. Those choices together can cut 20% or more from a typical quote.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Bathroom Remodel Cost Calculator',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base
+  title="Bathroom Remodel Cost Calculator (2026 Prices)"
+  description="Free bathroom remodel cost calculator. Enter your bathroom size, finish level and location to get a realistic 2026 price range and a full cost breakdown."
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <p class="breadcrumbs"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Bathroom remodel</p>
+    <h1>Bathroom Remodel Cost Calculator</h1>
+    <p class="muted prose">Get a realistic price range for your bathroom project in under a minute. Based on 2026 US cost data, updated {updated}.</p>
+
+    <div class="calc">
+      <form class="card inputs" id="calc" onsubmit="return false">
+        <label>Bathroom size
+          <div class="size-row">
+            <input type="number" id="sqft" min="15" max="400" value="40" inputmode="numeric" /> <span>sq ft</span>
+          </div>
+          <div class="chips">
+            <button type="button" data-size="20">Half bath (20)</button>
+            <button type="button" data-size="40">Standard 5×8 (40)</button>
+            <button type="button" data-size="60">Large 6×10 (60)</button>
+            <button type="button" data-size="100">Primary 10×10 (100)</button>
+          </div>
+        </label>
+
+        <fieldset>
+          <legend>How big is the job?</legend>
+          <label class="opt"><input type="radio" name="scope" value="refresh" /> <span><b>Cosmetic refresh</b> New paint, vanity, fixtures and lighting. Shower and layout stay.</span></label>
+          <label class="opt"><input type="radio" name="scope" value="partial" checked /> <span><b>Partial remodel</b> Replace tub or shower, vanity, flooring and fixtures.</span></label>
+          <label class="opt"><input type="radio" name="scope" value="full" /> <span><b>Full gut</b> Strip to studs and rebuild everything.</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Finish level</legend>
+          <label class="opt"><input type="radio" name="tier" value="budget" /> <span><b>Budget</b> Stock vanity, prefab surround, ceramic tile.</span></label>
+          <label class="opt"><input type="radio" name="tier" value="mid" checked /> <span><b>Mid-range</b> Semi-custom vanity, tiled shower, quartz top.</span></label>
+          <label class="opt"><input type="radio" name="tier" value="high" /> <span><b>High-end</b> Custom cabinetry, natural stone, glass enclosure.</span></label>
+        </fieldset>
+
+        <label>Where you live
+          <select id="region">
+            <option value="0.85">Lower-cost area (rural South and Midwest)</option>
+            <option value="1" selected>Average-cost area</option>
+            <option value="1.2">Higher-cost area (most large metros)</option>
+            <option value="1.4">Very high-cost area (NYC, SF Bay, Boston)</option>
+          </select>
+        </label>
+
+        <fieldset>
+          <legend>Extras</legend>
+          <label class="opt"><input type="checkbox" id="x-plumb" /> <span>Move the toilet, shower or sink</span></label>
+          <label class="opt"><input type="checkbox" id="x-convert" /> <span>Convert tub to walk-in shower</span></label>
+          <label class="opt"><input type="checkbox" id="x-heat" /> <span>Heated floors</span></label>
+          <label class="opt"><input type="checkbox" id="x-double" /> <span>Upgrade to a double vanity</span></label>
+          <label class="opt"><input type="checkbox" id="x-diy" /> <span>I'll do the demolition and painting myself</span></label>
+        </fieldset>
+      </form>
+
+      <div class="card result" aria-live="polite">
+        <span class="eyebrow">Your estimate</span>
+        <div class="range"><span id="low">$0</span><span class="dash">to</span><span id="high">$0</span></div>
+        <p class="muted small">Typical cost: <b id="mid">$0</b> · about <span id="psf">$0</span> per sq ft</p>
+        <h3>Where the money goes</h3>
+        <table id="breakdown"><tbody></tbody></table>
+        <p class="small muted" id="diy-note" hidden></p>
+        <p class="small muted">Planning estimate only. Get at least three written quotes before you hire.</p>
+      </div>
+    </div>
+
+    <div class="ad-slot" aria-hidden="true">Advertisement</div>
+
+    <article class="prose">
+      <h2>How much does a bathroom remodel cost?</h2>
+      <p>The average bathroom remodel in the US costs around <b>$12,000</b>, and most projects land between <b>$6,000 and $18,000</b>. Three things drive almost all of the difference: how much of the room you're replacing, the finishes you choose, and local labor rates.</p>
+
+      <h3>Cost by bathroom size</h3>
+      <table>
+        <thead><tr><th>Bathroom size</th><th>Typical cost range</th></tr></thead>
+        <tbody>
+          <tr><td>35 sq ft (5×7)</td><td>$2,450 to $14,000</td></tr>
+          <tr><td>40 sq ft (5×8)</td><td>$2,800 to $16,000</td></tr>
+          <tr><td>60 sq ft (6×10)</td><td>$4,200 to $24,000</td></tr>
+          <tr><td>100 sq ft (10×10)</td><td>$7,000 to $40,000</td></tr>
+          <tr><td>200 sq ft (20×10)</td><td>$14,000 to $80,000</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Cost by type of remodel</h3>
+      <ul>
+        <li><b>Cosmetic refresh:</b> $2,400 to $10,000. Paint, a new vanity, faucets, lighting and maybe new flooring.</li>
+        <li><b>Partial remodel:</b> $6,000 to $25,000. Adds a new tub or shower and updated plumbing and electrical.</li>
+        <li><b>Full gut renovation:</b> $9,000 to $30,000 and up. Everything is torn out and rebuilt, often with a new layout.</li>
+      </ul>
+
+      <h3>Labor rates to expect</h3>
+      <p>Labor is usually 40% to 65% of the bill. Typical 2026 rates are $75 to $150 an hour for a plumber, $70 to $130 for an electrician, and $8 to $14 per square foot for tile installation.</p>
+
+      <div class="ad-slot" aria-hidden="true">Advertisement</div>
+
+      <h2>Frequently asked questions</h2>
+      {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+
+      <h2>Sources and method</h2>
+      <p class="small muted">Price ranges are based on Fixr's 2026 bathroom remodeling cost survey and published contractor rates, adjusted by scope, finish level and regional labor costs. Your project may differ because of hidden damage, permit rules and material choices.</p>
+    </article>
+  </div>
+</Base>
+
+<script>
+  // Per-square-foot ranges for a full gut, by finish tier (2026 USD)
+  const RATES = { budget: [150, 225], mid: [225, 350], high: [375, 600] } as const;
+  const SCOPE = { refresh: 0.3, partial: 0.6, full: 1 } as const;
+  const SPLIT: [string, number][] = [
+    ['Labor', 0.45], ['Shower or tub', 0.15], ['Vanity and countertop', 0.13], ['Tile and flooring', 0.1],
+    ['Fixtures and lighting', 0.07], ['Plumbing and electrical materials', 0.04], ['Permits and disposal', 0.03], ['Contingency', 0.03],
+  ];
+  const usd = (n: number) => '$' + (Math.round(n / 50) * 50).toLocaleString('en-US');
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
+  const form = $('#calc') as HTMLFormElement;
+
+  function calc() {
+    const sqft = Math.min(400, Math.max(15, Number(($('#sqft') as HTMLInputElement).value) || 40));
+    const scope = (form.querySelector('[name=scope]:checked') as HTMLInputElement).value as keyof typeof SCOPE;
+    const tier = (form.querySelector('[name=tier]:checked') as HTMLInputElement).value as keyof typeof RATES;
+    const region = Number(($('#region') as HTMLSelectElement).value);
+    const on = (id: string) => ($(id) as HTMLInputElement).checked;
+
+    let [lo, hi] = RATES[tier].map((r) => r * sqft * SCOPE[scope]);
+    lo = Math.max(lo, 1500); hi = Math.max(hi, 3000);
+    if (on('#x-plumb')) { lo += 1500; hi += 4000; }
+    if (on('#x-convert')) { lo += 2500; hi += 7000; }
+    if (on('#x-heat')) { lo += 15 * sqft * 0.6; hi += 25 * sqft * 0.6; }
+    if (on('#x-double')) { lo += 800; hi += 2500; }
+    lo *= region; hi *= region;
+
+    let saved = 0;
+    if (on('#x-diy')) { saved = ((lo + hi) / 2) * 0.08; lo *= 0.92; hi *= 0.92; }
+    const mid = (lo + hi) / 2;
+
+    $('#low').textContent = usd(lo);
+    $('#high').textContent = usd(hi);
+    $('#mid').textContent = usd(mid);
+    $('#psf').textContent = '$' + Math.round(mid / sqft);
+    $('#breakdown').querySelector('tbody')!.innerHTML = SPLIT.map(([k, p]) =>
+      `<tr><td>${k}</td><td style="text-align:right">${usd(mid * p)}</td></tr>`).join('');
+    const note = $('#diy-note');
+    note.hidden = !saved;
+    note.textContent = saved ? `Doing the demo and painting yourself saves about ${usd(saved)}.` : '';
+  }
+
+  form.addEventListener('input', calc);
+  form.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((b) =>
+    b.addEventListener('click', () => { ($('#sqft') as HTMLInputElement).value = b.dataset.size!; calc(); }));
+  calc();
+</script>
+
+<style>
+  .calc { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; margin: 28px 0; }
+  @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
+  .inputs label, .inputs legend { font-weight: 650; display: block; }
+  .inputs > label, .inputs fieldset { margin-bottom: 22px; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { margin-bottom: 8px; }
+  .size-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  input[type=number], select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input[type=number] { width: 110px; }
+  select { width: 100%; margin-top: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #f7f2e8; cursor: pointer; color: var(--ink); }
+  .chips button:hover { border-color: var(--ink); }
+  .opt { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .opt:hover { background: #f7f2e8; }
+  .opt input { margin-top: 6px; accent-color: var(--ink); }
+  .opt b { display: block; }
+  .result { position: sticky; top: 84px; border-top: 5px solid var(--pencil); }
+  .range { font-family: var(--serif); font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .dash { font-size: 1rem; color: var(--ink-soft); font-family: var(--sans); font-weight: 500; }
+  .small { font-size: 0.88rem; }
+  .result h3 { margin-top: 1.2em; }
+  .result table td { padding: 7px 0; }
+</style>

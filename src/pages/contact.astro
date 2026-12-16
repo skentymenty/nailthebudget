@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site';
+---
+<Base title="Contact" description="Get in touch with Nail the Budget.">
+  <div class="wrap prose">
+    <p class="breadcrumbs"><a href="/">Home</a> / Contact</p>
+    <h1>Contact us</h1>
+    <p>Questions, corrections, or an idea for a calculator we should build? We read every message.</p>
+    <p>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    <p class="muted">We can't give binding quotes or recommend specific contractors, but we're happy to help you make sense of an estimate.</p>
+  </div>
+</Base>
