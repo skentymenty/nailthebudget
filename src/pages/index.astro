@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import ToolGrid from '../components/ToolGrid.astro';
 import { SITE } from '../lib/site';
 import { LIVE } from '../lib/tools';
+import { getCollection } from 'astro:content';
+const guides = (await getCollection('guides')).sort((a, b) => +b.data.published - +a.data.published).slice(0, 3);
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `https://${SITE.domain}/` };
 const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting', 'Flooring', 'Windows'];
 ---
@@ -52,6 +54,15 @@ const ticker = ['Bathrooms', 'Kitchens', 'Roofing', 'Fences', 'Decks', 'Painting
       </div>
       <div class="promo-gauge" aria-hidden="true"><span>Low</span><span>Fair</span><span>High</span><i></i></div>
     </a>
+  </section>
+
+  <section class="wrap" style="margin-top:80px">
+    <div class="section-head"><h2>Latest cost guides</h2><a class="mono" href="/guides/">All guides →</a></div>
+    <div class="grid">
+      {guides.map((g) => (
+        <a class="card tool-card" href={`/guides/${g.id}/`}><span class="tag">{g.data.readMins} min read</span><h3>{g.data.title}</h3><span class="muted">{g.data.description}</span><span class="arrow">Read guide →</span></a>
+      ))}
+    </div>
   </section>
 
   <section class="wrap how">

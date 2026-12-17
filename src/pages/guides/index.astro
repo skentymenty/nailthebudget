@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { TOOLS } from '../../lib/tools';
+const guides = (await getCollection('guides')).sort((a, b) => +b.data.published - +a.data.published);
+const icon = (slug: string) => TOOLS.find((t) => t.slug === slug)?.icon ?? '✦';
+---
+<Base title="Home Project Cost Guides" description="Plain-English guides to what home projects really cost, how to save, and how to spot a bad quote.">
+  <div class="wrap">
+    <p class="breadcrumbs"><a href="/">Home</a> / Guides</p>
+    <h1>Cost guides</h1>
+    <p class="muted prose">Plain-English breakdowns of what home projects really cost, where to save, and how to read a contractor's quote. Every guide links to a free calculator so you can price your own project.</p>
+    <div class="grid" style="margin-top:28px">
+      {guides.map((g) => (
+        <a class="card tool-card" href={`/guides/${g.id}/`}>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:1.6rem">{icon(g.data.calculator)}</span><span class="tag">{g.data.readMins} min read</span></div>
+          <h3>{g.data.title}</h3>
+          <span class="muted">{g.data.description}</span>
+          <span class="arrow">Read guide →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

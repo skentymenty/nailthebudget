@@ -105,3 +105,9 @@
   .result { background: #fff !important; color: #000; box-shadow: none; border: 1px solid #ccc; }
   .range span:not(.dash) { color: #000; background: none; }
 }
+
+.guide-links { margin: 36px 0 8px; display: grid; gap: 10px; }
+.guide-links a { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 18px; text-decoration: none; color: var(--ink); font-weight: 650;
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow); transition: transform .15s; }
+.guide-links a:hover { transform: translateX(4px); color: var(--ink); }
+.guide-links a span { color: var(--volt); }

@@ -1,11 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { LIVE } from '../../lib/tools';
+import { getCollection } from 'astro:content';
 import '../../styles/calc.css';
 
 interface Faq { q: string; a: string }
 interface Props { slug: string; title: string; h1: string; description: string; intro: string; faqs: Faq[]; sources: string }
 const { slug, title, h1, description, intro, faqs, sources } = Astro.props;
+const guides = (await getCollection('guides')).filter((g) => g.data.calculator === slug);
 const related = LIVE.filter((t) => t.slug !== slug);
 const pageUrl = `https://nailthebudget.com/calculators/${slug}/`;
 const jsonLd = [
@@ -69,6 +71,13 @@ const jsonLd = [
       <slot />
 
       <div class="ad-slot" aria-hidden="true">Advertisement</div>
+
+      {guides.length > 0 && (
+        <div class="guide-links">
+          <span class="eyebrow">Related guides</span>
+          {guides.map((g) => <a href={`/guides/${g.id}/`}>{g.data.title} <span>→</span></a>)}
+        </div>
+      )}
 
       <h2>Frequently asked questions</h2>
       <div class="faqs">

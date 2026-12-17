@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { TOOLS } from '../../lib/tools';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((g) => ({ params: { id: g.id }, props: { g, all: guides } }));
+}
+const { g, all } = Astro.props;
+const { Content } = await render(g);
+const tool = TOOLS.find((t) => t.slug === g.data.calculator)!;
+const more = all.filter((x) => x.id !== g.id).slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const url = `https://nailthebudget.com/guides/${g.id}/`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: g.data.title, description: g.data.description, datePublished: g.data.published.toISOString(),
+    dateModified: (g.data.updated ?? g.data.published).toISOString(), mainEntityOfPage: url, author: { '@type': 'Organization', name: 'Nail the Budget' }, publisher: { '@type': 'Organization', name: 'Nail the Budget' } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://nailthebudget.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://nailthebudget.com/guides/' },
+    { '@type': 'ListItem', position: 3, name: g.data.title, item: url } ] },
+];
+---
+<Base title={g.data.title} description={g.data.description} jsonLd={jsonLd}>
+  <div class="wrap">
+    <p class="breadcrumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a></p>
+    <div class="layout">
+      <article class="prose post">
+        <h1>{g.data.title}</h1>
+        <p class="meta">Updated {fmt(g.data.updated ?? g.data.published)} · {g.data.readMins} min read</p>
+        <a class="cta-card" href={`/calculators/${tool.slug}/`}>
+          <span class="ico">{tool.icon}</span>
+          <span><b>Price your own project</b><span>Free {tool.title.toLowerCase()}, with a quote checker</span></span>
+          <span class="go">Open →</span>
+        </a>
+        <Content />
+        <div class="ad-slot" aria-hidden="true">Advertisement</div>
+        <a class="cta-card big" href={`/calculators/${tool.slug}/`}>
+          <span class="ico">{tool.icon}</span>
+          <span><b>Ready to put numbers on it?</b><span>Get a price range for your exact project in under a minute.</span></span>
+          <span class="go">Try the calculator →</span>
+        </a>
+      </article>
+      <aside class="side">
+        <div class="card sticky">
+          <span class="eyebrow">Calculators</span>
+          <ul>{TOOLS.filter((t) => t.live).map((t) => <li><a href={`/calculators/${t.slug}/`}>{t.icon} {t.short}</a></li>)}</ul>
+        </div>
+      </aside>
+    </div>
+    {more.length > 0 && (
+      <section class="more">
+        <h2>Keep reading</h2>
+        <div class="grid">
+          {more.map((m) => (
+            <a class="card tool-card" href={`/guides/${m.id}/`}><span class="tag">{m.data.readMins} min read</span><h3>{m.data.title}</h3><span class="muted">{m.data.description}</span><span class="arrow">Read →</span></a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 48px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { display: none; } }
+  .post h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
+  .meta { font-family: var(--mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+  .post :global(h2) { margin-top: 1.8em; }
+  .post :global(li) { margin-bottom: .4em; }
+  .cta-card { display: flex; align-items: center; gap: 14px; margin: 24px 0 32px; padding: 16px 20px; border-radius: 20px; text-decoration: none; color: #e9ebf7;
+    background: radial-gradient(120% 120% at 0% 0%, #2d2a5e 0%, #0e1020 60%); box-shadow: 0 20px 50px -24px rgba(14,16,32,.6); transition: transform .2s; }
+  .cta-card:hover { transform: translateY(-2px); color: #fff; }
+  .cta-card .ico { font-size: 1.8rem; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--iri); flex: none; }
+  .cta-card b { display: block; color: #fff; font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; }
+  .cta-card > span:nth-child(2) > span { font-size: .9rem; color: #a6abc9; }
+  .cta-card .go { margin-left: auto; font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ice); white-space: nowrap; }
+  .cta-card.big { padding: 26px; }
+  @media (max-width: 520px) { .cta-card .go { display: none; } }
+  .sticky { position: sticky; top: 96px; }
+  .side ul { list-style: none; padding: 0; margin: 0; }
+  .side li a { display: block; padding: 9px 12px; border-radius: 12px; text-decoration: none; color: var(--ink); font-weight: 600; }
+  .side li a:hover { background: #fff; }
+  .more { margin-top: 72px; }
+</style>
