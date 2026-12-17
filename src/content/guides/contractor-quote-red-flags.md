@@ -64,4 +64,4 @@ Sometimes the most expensive quote is the best value. It may include better mate
 
 ## Check your quote now
 
-Pick your project, enter your details, then paste the quote into the checker: [bathroom](/calculators/bathroom-remodel-cost/), [kitchen](/calculators/kitchen-remodel-cost/), [roof](/calculators/roof-replacement-cost/), [fence](/calculators/fence-cost/), [deck](/calculators/deck-cost/), [flooring](/calculators/flooring-cost/) or [painting](/calculators/interior-painting-cost/).
+Pick your project, enter your details, then paste the quote into the checker: [bathroom](/calculators/bathroom-remodel-cost/), [kitchen](/calculators/kitchen-remodel-cost/), [roof](/calculators/roof-replacement-cost/), [fence](/calculators/fence-cost/), [deck](/calculators/deck-cost/), [flooring](/calculators/flooring-cost/), [windows](/calculators/window-replacement-cost/) or [painting](/calculators/interior-painting-cost/).

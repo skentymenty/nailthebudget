@@ -8,5 +8,6 @@ export const TOOLS: Tool[] = [
   { slug: 'deck-cost', title: 'Deck Cost Calculator', short: 'Deck', icon: '🌿', blurb: 'Size, decking material, height, railings and stairs.', live: true },
   { slug: 'interior-painting-cost', title: 'Interior Painting Cost Calculator', short: 'Painting', icon: '🎨', blurb: 'Walls, ceilings and trim, and what you save doing it yourself.', live: true },
   { slug: 'flooring-cost', title: 'Flooring Cost Calculator', short: 'Flooring', icon: '🪚', blurb: 'Vinyl plank, laminate, hardwood, tile or carpet for any room size, with removal and stairs.', live: true },
+  { slug: 'window-replacement-cost', title: 'Window Replacement Cost Calculator', short: 'Windows', icon: '🪟', blurb: 'Number of windows, frame material, style and glass, including bay and bow windows.', live: true },
 ];
 export const LIVE = TOOLS.filter((t) => t.live);

@@ -1,0 +1,77 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does window replacement cost in 2026?', a: 'Most homeowners pay $450 to $1,500 per window installed, depending mostly on the frame material and the window style. Replacing 10 standard vinyl windows usually costs $5,000 to $12,000. Wood windows, large windows and bay or bow windows push the price up quickly.' },
+  { q: 'What is the cheapest replacement window?', a: 'Vinyl double-hung or sliding windows installed as inserts are the cheapest common choice, often $450 to $900 each. Aluminum can be cheaper still but insulates poorly, so it is mostly used in mild climates.' },
+  { q: 'What is the difference between insert and full-frame replacement?', a: 'An insert (or pocket) window fits inside your existing frame, so the trim and walls are not disturbed. It is quicker and cheaper. Full-frame replacement removes everything down to the rough opening. It costs 25 to 50 percent more, but it is the right choice when the old frame is rotten or you want to change the size.' },
+  { q: 'Is triple-pane glass worth it?', a: 'In cold northern climates it can be, because it cuts heat loss and outside noise further. It adds roughly 15 to 30 percent per window. In mild climates, a good double-pane low-E window gives most of the benefit for less money.' },
+];
+---
+<CalcShell slug="window-replacement-cost" title="Window Replacement Cost Calculator (2026 Prices)" h1="Window Replacement Cost Calculator"
+  description="Free window replacement cost calculator. Enter the number of windows, frame material, style and size for a realistic 2026 installed price, breakdown and quote check."
+  intro="Price replacement windows by count, frame material, style, size and glass, including bay and bow windows. Based on 2026 US installed prices."
+  faqs={faqs} sources="Per-window ranges draw on 2026 installed-price data reported by HomeGuide, Angi and window manufacturer price lists.">
+  <Fragment slot="inputs">
+    <NumberField name="n" label="Standard windows" unit="windows" value={10} min={1} max={80}
+      presets={[['A few (4)', 4], ['One floor (10)', 10], ['Whole house (18)', 18], ['Large home (28)', 28]]} />
+    <SelectField name="mat" label="Frame material" selected="vinyl" options={[
+      ['alum', 'Aluminum'], ['vinyl', 'Vinyl'], ['comp', 'Composite'], ['fiber', 'Fiberglass'], ['wood', 'Wood or wood-clad'],
+    ]} />
+    <SelectField name="style" label="Window style" selected="1" options={[
+      ['0.85', 'Single-hung'], ['1', 'Double-hung'], ['0.95', 'Sliding'], ['1.15', 'Casement'], ['1.05', 'Awning'], ['0.9', 'Picture (fixed)'],
+    ]} />
+    <RadioGroup name="size" legend="Typical size" cols options={[
+      { value: '0.8', label: 'Small', desc: 'Bathroom or basement.' },
+      { value: '1', label: 'Standard', desc: 'About 3 ft by 5 ft.', checked: true },
+      { value: '1.4', label: 'Large', desc: 'Living room, oversized.' },
+    ]} />
+    <RadioGroup name="fit" legend="Installation type" cols options={[
+      { value: 'insert', label: 'Insert', desc: 'Fits the old frame.', checked: true },
+      { value: 'full', label: 'Full-frame', desc: 'New frame and trim.' },
+    ]} />
+    <NumberField name="bay" label="Bay or bow windows" unit="windows" value={0} min={0} max={6} />
+    <Region />
+    <Checks legend="Extras" items={[['triple', 'Triple-pane glass'], ['upper', 'Most windows are above the first floor'], ['wrap', 'New exterior trim or capping']]} />
+  </Fragment>
+
+  <h2>How much do replacement windows cost?</h2>
+  <p>Most US homeowners pay <b>$450 to $1,500 per window</b> installed. A typical project of 10 vinyl windows lands around <b>$5,000 to $12,000</b>. Frame material sets the base price, and style, size and installation type move it from there.</p>
+  <h3>Installed cost per window by frame material</h3>
+  <table>
+    <thead><tr><th>Frame</th><th>Per standard window, installed</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Aluminum</td><td>$400 to $900</td><td>Cheap, but conducts heat</td></tr>
+      <tr><td>Vinyl</td><td>$450 to $1,100</td><td>Most popular, low upkeep</td></tr>
+      <tr><td>Composite</td><td>$700 to $1,700</td><td>Stiffer than vinyl, paintable</td></tr>
+      <tr><td>Fiberglass</td><td>$700 to $1,600</td><td>Very stable, long-lasting</td></tr>
+      <tr><td>Wood or wood-clad</td><td>$900 to $2,200</td><td>Best looks, needs upkeep</td></tr>
+    </tbody>
+  </table>
+  <p>Bay windows usually cost $2,000 to $6,000 installed, and bow windows $3,000 to $8,000. Labor is often $100 to $300 per window for an insert, and more for full-frame work.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  const MAT: Record<string, [number, number]> = { alum: [400, 900], vinyl: [450, 1100], comp: [700, 1700], fiber: [700, 1600], wood: [900, 2200] };
+  mountCalculator((v) => {
+    const n = v.n as number, r = Number(v.region), bay = v.bay as number;
+    const k = Number(v.style) * Number(v.size);
+    let [lo, hi] = MAT[v.mat as string].map((x) => x * n * k);
+    if (v.fit === 'full') { lo *= 1.25; hi *= 1.5; }
+    if (v.triple) { lo *= 1.15; hi *= 1.3; }
+    if (v.upper) { lo *= 1.05; hi *= 1.15; }
+    if (v.wrap) { lo += 75 * n; hi += 200 * n; }
+    lo += bay * 2000; hi += bay * 6500;
+    lo = Math.max(lo * r, 400); hi = Math.max(hi * r, 900);
+    const count = n + bay;
+    const note = v.mat === 'wood' ? 'Wood windows need repainting or staining every few years. Wood-clad (aluminum or vinyl outside) cuts that upkeep.' : '';
+    return { lo, hi, note, per: { qty: count, label: 'window' }, split: v.fit === 'full'
+      ? [['Windows and glass', 0.55], ['Labor', 0.3], ['Trim, flashing and insulation', 0.1], ['Removal and disposal', 0.05]]
+      : [['Windows and glass', 0.65], ['Labor', 0.25], ['Trim, caulk and insulation', 0.06], ['Removal and disposal', 0.04]] };
+  });
+</script>

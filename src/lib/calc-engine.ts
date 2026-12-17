@@ -62,7 +62,8 @@ export function mountCalculator(compute: (v: Values) => Result) {
     q('#mid')!.textContent = usd(mid);
     q('#m-range')!.textContent = `${usd(r.lo)} to ${usd(r.hi)}`;
     const per = q('#per')!;
-    per.textContent = r.per ? ` · about $${(mid / r.per.qty).toFixed(mid / r.per.qty < 20 ? 2 : 0)} per ${r.per.label}` : '';
+    const each = r.per ? mid / r.per.qty : 0, dp = each < 20 ? 2 : 0;
+    per.textContent = r.per ? ` · about $${each.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })} per ${r.per.label}` : '';
     q('#breakdown tbody')!.innerHTML = r.split
       .map(([k, s]) => `<tr><td>${k}<span class="bar" style="--w:${Math.round(s * 100)}%"></span></td><td>${usd(mid * s)}</td></tr>`)
       .join('');
