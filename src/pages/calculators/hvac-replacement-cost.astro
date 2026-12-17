@@ -1,0 +1,92 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does it cost to replace an HVAC system in 2026?', a: 'Replacing a central AC and gas furnace in a typical 2,000 sq ft home usually costs $8,000 to $16,000. An AC on its own is often $5,500 to $10,000, and a ducted heat pump $7,000 to $15,000. New ductwork, high-efficiency equipment and higher-cost areas can push a full system past $20,000.' },
+  { q: 'Is a heat pump cheaper than an AC and furnace?', a: 'Upfront, a heat pump usually costs about the same as an AC alone, and less than an AC plus a new furnace, because one outdoor unit both heats and cools. Running costs depend on your electricity and gas prices. In very cold climates, a hybrid system with a gas furnace backup is common.' },
+  { q: 'Why did HVAC prices go up?', a: 'Newer federal efficiency standards (SEER2) and the switch to new refrigerants raised equipment prices in 2025 and 2026, and installer labor is in short supply in many areas. Expect quotes to be higher than a system installed even five years ago.' },
+  { q: 'Do I need new ductwork?', a: 'Not always. If your ducts are under 15 to 20 years old, sealed and correctly sized, most installers can reuse them. Leaky, crushed or undersized ducts waste a lot of the efficiency you are paying for, so ask the installer to test them before you decide.' },
+];
+---
+<CalcShell slug="hvac-replacement-cost" title="HVAC Replacement Cost Calculator (2026 Prices)" h1="HVAC Replacement Cost Calculator"
+  description="Free HVAC replacement cost calculator. Price a new AC, furnace, heat pump or mini-split by home size, efficiency and ductwork, with a 2026 installed price range, breakdown and quote check."
+  intro="Price a new air conditioner, furnace, heat pump or ductless mini-split by home size, efficiency and ductwork. Based on 2026 US installed prices."
+  faqs={faqs} sources="Installed ranges draw on 2026 HVAC price data reported by Angi, This Old House and CBS News, and on manufacturer price guides.">
+  <Fragment slot="inputs">
+    <NumberField name="sqft" label="Home size" unit="sq ft" value={2000} min={500} max={6000}
+      presets={[['Condo (900)', 900], ['Small home (1,400)', 1400], ['Average (2,000)', 2000], ['Large (3,000)', 3000]]} />
+    <SelectField name="sys" label="What are you replacing?" selected="acf" options={[
+      ['ac', 'Central AC only'], ['furn', 'Gas furnace only'], ['acf', 'Central AC and gas furnace'],
+      ['hp', 'Heat pump (ducted)'], ['hyb', 'Heat pump with gas furnace backup'], ['mini', 'Ductless mini-split'],
+    ]} />
+    <NumberField name="zones" label="Mini-split zones (rooms with an indoor unit)" unit="zones" value={3} min={1} max={8} />
+    <RadioGroup name="eff" legend="Efficiency level" cols options={[
+      { value: 'std', label: 'Standard', desc: 'Meets current minimums.', checked: true },
+      { value: 'high', label: 'High', desc: 'Two-stage, higher SEER2.' },
+      { value: 'prem', label: 'Premium', desc: 'Variable-speed, quietest.' },
+    ]} />
+    <RadioGroup name="ducts" legend="Ductwork" cols options={[
+      { value: 'keep', label: 'Reuse', desc: 'Ducts are in good shape.', checked: true },
+      { value: 'fix', label: 'Repair and seal', desc: 'Some leaks or damage.' },
+      { value: 'new', label: 'Replace', desc: 'Old, crushed or missing.' },
+    ]} />
+    <Region />
+    <Checks legend="Extras" items={[['thermo', 'Smart thermostat'], ['elec', 'Electrical panel or circuit upgrade'], ['access', 'Hard access (tight attic or crawlspace)']]} />
+  </Fragment>
+
+  <h2>How much does a new HVAC system cost?</h2>
+  <p>For a typical 2,000 sq ft US home, replacing a central AC and gas furnace usually costs <b>$8,000 to $16,000</b> installed. The type of system matters most, followed by home size, efficiency level and whether the ductwork needs work.</p>
+  <h3>Typical installed cost by system (2,000 sq ft home)</h3>
+  <table>
+    <thead><tr><th>System</th><th>Installed cost</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Central AC only</td><td>$5,500 to $10,000</td><td>Reuses your furnace and ducts</td></tr>
+      <tr><td>Gas furnace only</td><td>$3,800 to $8,500</td><td>Cheapest heating swap</td></tr>
+      <tr><td>AC and gas furnace</td><td>$8,000 to $16,000</td><td>Most common full replacement</td></tr>
+      <tr><td>Heat pump (ducted)</td><td>$7,000 to $15,000</td><td>Heats and cools in one unit</td></tr>
+      <tr><td>Heat pump with furnace backup</td><td>$10,000 to $19,000</td><td>Good for cold climates</td></tr>
+      <tr><td>Ductless mini-split</td><td>$3,000 to $5,500 per zone</td><td>No ducts needed</td></tr>
+    </tbody>
+  </table>
+  <p>Higher-efficiency equipment adds roughly 10 to 45 percent, and new ductwork often adds $3,000 to $7,000 for an average home.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  // Installed range for a 2,000 sq ft home.
+  const SYS: Record<string, [number, number]> = { ac: [5500, 10000], furn: [3800, 8500], acf: [8000, 16000], hp: [7000, 15000], hyb: [10000, 19000] };
+  const EFF: Record<string, [number, number]> = { std: [1, 1], high: [1.12, 1.22], prem: [1.25, 1.45] };
+  mountCalculator((v) => {
+    const sqft = v.sqft as number, r = Number(v.region), sys = v.sys as string;
+    const [elo, ehi] = EFF[v.eff as string];
+    let lo: number, hi: number;
+    if (sys === 'mini') {
+      const z = v.zones as number;
+      lo = 3000 + (z - 1) * 2000; hi = 5500 + (z - 1) * 3500;
+    } else {
+      const f = Math.pow(Math.min(1.8, Math.max(0.5, sqft / 2000)), 0.6);
+      [lo, hi] = SYS[sys].map((x) => x * f);
+    }
+    lo *= elo; hi *= ehi;
+    let duct = 0;
+    if (sys !== 'mini') {
+      if (v.ducts === 'fix') { lo += 500; hi += 2000; duct = 1250; }
+      if (v.ducts === 'new') { lo += 1.5 * sqft; hi += 3.5 * sqft; duct = 2.5 * sqft; }
+    }
+    if (v.thermo) { lo += 150; hi += 500; }
+    if (v.elec) { lo += 500; hi += 2500; }
+    if (v.access) { lo *= 1.05; hi *= 1.15; }
+    const ductShare = Math.min(0.35, duct / ((lo + hi) / 2));
+    lo *= r; hi *= r;
+    const note = sys === 'mini' ? 'Each zone is one indoor unit. Most homes need one per main room or open area.'
+      : sys === 'furn' && v.ducts === 'keep' ? '' : v.ducts === 'keep' ? 'Ask the installer to check that your ducts are sealed and correctly sized for the new system.' : '';
+    const rest = 1 - ductShare;
+    const split: [string, number][] = [['Equipment', rest * 0.6], ['Labor and startup', rest * 0.3], ['Permits, refrigerant and parts', rest * 0.1]];
+    if (ductShare > 0.005) split.push(['Ductwork', ductShare]);
+    return { lo, hi, note, split };
+  });
+</script>
