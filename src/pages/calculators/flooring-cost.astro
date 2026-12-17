@@ -1,0 +1,90 @@
+---
+import CalcShell from '../../components/calc/CalcShell.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import RadioGroup from '../../components/calc/RadioGroup.astro';
+import Checks from '../../components/calc/Checks.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import Region from '../../components/calc/Region.astro';
+const faqs = [
+  { q: 'How much does new flooring cost in 2026?', a: 'Most homeowners pay $3 to $15 per square foot installed, so a 400 sq ft living area usually costs $1,500 to $6,000. Carpet and sheet vinyl sit at the low end. Hardwood and tile cost the most, often $10 to $25 per square foot installed.' },
+  { q: 'What is the cheapest flooring to install?', a: 'Carpet and sheet vinyl are usually cheapest, at around $2 to $8 per square foot installed. Laminate and budget vinyl plank come next. Vinyl plank is the most popular middle ground because it is waterproof and works in kitchens and bathrooms.' },
+  { q: 'How do I measure a room for flooring?', a: 'Multiply each room\'s length by its width in feet and add the rooms together. Installers order 5 to 15 percent extra for cuts and waste, and this calculator already includes that in the price ranges.' },
+  { q: 'Does removing the old floor cost extra?', a: 'Usually, yes. Carpet removal runs about $0.70 to $1.60 per square foot. Tile and glued-down floors are harder to remove, at $2 to $7 per square foot. Ask whether removal and disposal are in your quote, because they are often left out.' },
+];
+---
+<CalcShell slug="flooring-cost" title="Flooring Cost Calculator (2026 Prices)" h1="Flooring Cost Calculator"
+  description="Free flooring cost calculator. Enter square footage and material (vinyl plank, laminate, hardwood, tile or carpet) for a realistic 2026 installed price, breakdown and quote check."
+  intro="Price new floors for any room by square footage and material, with old floor removal, subfloor repair and stairs. Based on 2026 US installed prices."
+  faqs={faqs} sources="Per-square-foot ranges draw on 2026 installed-price data reported by HomeGuide, This Old House and Angi.">
+  <Fragment slot="inputs">
+    <NumberField name="sqft" label="Floor area" unit="sq ft" value={400} min={30} max={5000}
+      presets={[['Bedroom (150)', 150], ['Living room (300)', 300], ['Open plan (600)', 600], ['Whole floor (1,200)', 1200]]} />
+    <SelectField name="mat" label="Flooring material" selected="lvp" options={[
+      ['carpet', 'Carpet'], ['sheet', 'Sheet vinyl'], ['lvp', 'Luxury vinyl plank (LVP)'], ['laminate', 'Laminate'],
+      ['eng', 'Engineered hardwood'], ['hard', 'Solid hardwood'], ['tile', 'Ceramic or porcelain tile'],
+    ]} />
+    <RadioGroup name="remove" legend="Old floor to remove" cols options={[
+      { value: 'none', label: 'None', desc: 'Bare subfloor or new build.' },
+      { value: 'carpet', label: 'Carpet', desc: 'Quick to pull up.', checked: true },
+      { value: 'hard', label: 'Tile or wood', desc: 'Slower, heavier disposal.' },
+    ]} />
+    <NumberField name="stairs" label="Stairs to cover" unit="steps" value={0} min={0} max={40} />
+    <Region />
+    <Checks legend="Extras" items={[['subfloor', 'Some subfloor repair or leveling'], ['trim', 'New baseboards'], ['diy', "I'll install it myself (materials only)"]]} />
+  </Fragment>
+
+  <h2>How much does new flooring cost?</h2>
+  <p>Most US homeowners pay <b>$3 to $15 per square foot</b> installed. For a typical 400 sq ft living area, that's about <b>$1,500 to $6,000</b>. The material you pick matters most, followed by how much prep the subfloor needs.</p>
+  <h3>Installed cost by material</h3>
+  <table>
+    <thead><tr><th>Material</th><th>Per sq ft, installed</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td>Carpet</td><td>$2 to $8</td><td>Bedrooms, basements</td></tr>
+      <tr><td>Sheet vinyl</td><td>$2 to $7</td><td>Laundry rooms, rentals</td></tr>
+      <tr><td>Laminate</td><td>$3 to $10</td><td>Living areas on a budget</td></tr>
+      <tr><td>Luxury vinyl plank</td><td>$4 to $12</td><td>Kitchens, baths, whole-home (waterproof)</td></tr>
+      <tr><td>Engineered hardwood</td><td>$7 to $18</td><td>Real wood look, over concrete</td></tr>
+      <tr><td>Solid hardwood</td><td>$9 to $22</td><td>Long life, can be refinished</td></tr>
+      <tr><td>Ceramic or porcelain tile</td><td>$9 to $28</td><td>Bathrooms, entries, kitchens</td></tr>
+    </tbody>
+  </table>
+  <p>Labor is usually 40 to 60 percent of a flooring quote. Tile and hardwood take the most labor per square foot, and carpet the least.</p>
+</CalcShell>
+
+<script>
+  import { mountCalculator } from '../../lib/calc-engine';
+  // Installed $/sq ft (materials + labor, waste included) and labor share.
+  const MAT: Record<string, [number, number, number]> = {
+    carpet: [2, 8, 0.35], sheet: [2, 7, 0.45], lvp: [4, 12, 0.45], laminate: [3, 10, 0.45],
+    eng: [7, 18, 0.4], hard: [9, 22, 0.45], tile: [9, 28, 0.55],
+  };
+  const REMOVE: Record<string, [number, number]> = { none: [0, 0], carpet: [0.7, 1.6], hard: [2, 6] };
+  mountCalculator((v) => {
+    const sqft = v.sqft as number, r = Number(v.region), steps = v.stairs as number;
+    const [mlo, mhi, labor] = MAT[v.mat as string];
+    let lo = mlo * sqft, hi = mhi * sqft;
+    const [rlo, rhi] = REMOVE[v.remove as string];
+    const removal = [rlo * sqft, rhi * sqft];
+    lo += removal[0]; hi += removal[1];
+    if (v.subfloor) { lo += 2.2 * sqft * 0.25; hi += 4.75 * sqft * 0.35; }
+    const perim = 4 * Math.sqrt(sqft) * 1.3; // rough wall length, a few rooms
+    if (v.trim) { lo += 4 * perim; hi += 10 * perim; }
+    const carpet = v.mat === 'carpet';
+    lo += steps * (carpet ? 10 : 50); hi += steps * (carpet ? 45 : 180);
+    const extrasMid = (lo + hi) / 2 - (mlo + mhi) / 2 * sqft;
+    lo = Math.max(lo * r, 300); hi = Math.max(hi * r, 700);
+    let note = '';
+    if (v.diy) {
+      const keep = 1 - labor;
+      note = `Installing it yourself saves about $${(Math.round(((lo + hi) / 2) * labor / 50) * 50).toLocaleString("en-US")}. ${v.mat === 'tile' || v.mat === 'hard' ? 'Tile and nail-down hardwood are hard first projects, so think about hiring out this part.' : 'Click-lock vinyl plank and laminate are the easiest DIY floors.'}`;
+      lo *= keep; hi *= keep;
+      return { lo, hi, note, per: { qty: sqft, label: 'sq ft' }, split: [['Flooring material', 0.72], ['Underlayment and transitions', 0.12], ['Adhesive, grout or fasteners', 0.08], ['Tools and rentals', 0.08]] };
+    }
+    const prep = Math.min(0.4, extrasMid / ((mlo + mhi) / 2 * sqft + extrasMid));
+    const rest = 1 - prep;
+    return { lo, hi, note, per: { qty: sqft, label: 'sq ft' }, split: [
+      ['Labor', rest * labor], ['Flooring material', rest * (1 - labor) * 0.85], ['Underlayment and trim pieces', rest * (1 - labor) * 0.15],
+      ['Removal, prep and extras', prep],
+    ].filter(([, x]) => (x as number) > 0.005) as [string, number][] };
+  });
+</script>

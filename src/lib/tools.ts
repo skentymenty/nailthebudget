@@ -7,5 +7,6 @@ export const TOOLS: Tool[] = [
   { slug: 'fence-cost', title: 'Fence Cost Calculator', short: 'Fence', icon: '🪵', blurb: 'Length, height, material and gates for wood, vinyl, chain link and metal.', live: true },
   { slug: 'deck-cost', title: 'Deck Cost Calculator', short: 'Deck', icon: '🌿', blurb: 'Size, decking material, height, railings and stairs.', live: true },
   { slug: 'interior-painting-cost', title: 'Interior Painting Cost Calculator', short: 'Painting', icon: '🎨', blurb: 'Walls, ceilings and trim, and what you save doing it yourself.', live: true },
+  { slug: 'flooring-cost', title: 'Flooring Cost Calculator', short: 'Flooring', icon: '🪚', blurb: 'Vinyl plank, laminate, hardwood, tile or carpet for any room size, with removal and stairs.', live: true },
 ];
 export const LIVE = TOOLS.filter((t) => t.live);
