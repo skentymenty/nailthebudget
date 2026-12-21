@@ -10,7 +10,8 @@ export async function getStaticPaths() {
 const { g, all } = Astro.props;
 const { Content } = await render(g);
 const tool = TOOLS.find((t) => t.slug === g.data.calculator)!;
-const more = all.filter((x) => x.id !== g.id).slice(0, 3);
+const others = all.filter((x) => x.id !== g.id);
+const more = [...others.filter((x) => x.data.calculator === g.data.calculator), ...others.filter((x) => x.data.calculator !== g.data.calculator)].slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const url = `https://nailthebudget.com/guides/${g.id}/`;
 const jsonLd = [

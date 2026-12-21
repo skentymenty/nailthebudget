@@ -138,6 +138,8 @@ p { margin: 0 0 1em; }
 .ad-slot { min-height: 250px; margin: 36px 0; display: flex; align-items: center; justify-content: center;
   border: 1px dashed rgba(14,16,32,.18); border-radius: var(--radius); color: #9aa0b8; font-family: var(--mono); font-size: 0.72rem; letter-spacing: .14em; text-transform: uppercase;
   background: rgba(255,255,255,.25); }
+/* Hide reserved ad spaces until an ad unit is placed inside them. */
+.ad-slot:not(:has(ins)) { display: none; }
 
 table { width: 100%; border-collapse: collapse; margin: 1em 0 1.6em; font-size: 0.95rem; }
 th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(14,16,32,.08); }
